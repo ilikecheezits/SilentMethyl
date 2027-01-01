@@ -6,6 +6,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \IfFileExists{placeins.sty}{\usepackage{placeins}}{}
+\providecommand{\FloatBarrier}{}
 \usepackage{float}
 \IfFileExists{balance.sty}{\usepackage{balance}}{}
 \usepackage{setspace}
@@ -18,10 +19,10 @@
 % Text added or changed since the previous version.
 \definecolor{darkred}{HTML}{8B0000}
 \newcommand{\new}[1]{\textcolor{darkred}{#1}}
-
+ 
 \graphicspath{{figures/}{./}}
 \makeatletter\def\input@path{{figures/}{./}}\makeatother % lets \IfFileExists find the figure files too
-
+ 
 % ---------------------------------------------------------------------------
 % Figure files, one macro each, path without extension. Repoint a figure here
 % and every use follows. The stored file names do not match the printed figure
@@ -32,7 +33,7 @@
 \newcommand{\figexternal}{fig3_external_validation}      % Figure 3
 \newcommand{\figcontext}{fig4_context_mechanism}         % Figure 4
 \newcommand{\figcandidates}{fig5_variant_prioritization} % Figure 5
-
+ 
 \setlength{\columnsep}{0.30in}
 \setlength{\parskip}{0.35em}
 \setlength{\parindent}{1em}
@@ -47,7 +48,7 @@
 \renewcommand{\floatpagefraction}{0.75}
 \setcounter{topnumber}{2}
 \setcounter{totalnumber}{3}
-
+ 
 \setcounter{topnumber}{4}
 \setcounter{bottomnumber}{2}
 \setcounter{totalnumber}{6}
@@ -58,14 +59,13 @@
 \setcounter{dbltopnumber}{2}
 \renewcommand{\dbltopfraction}{0.95}
 \renewcommand{\dblfloatpagefraction}{0.80}
-
+ 
 \renewenvironment{abstract}{%
   \section*{\abstractname}\vspace{-0.25em}
 }{\par\vspace{0.6em}}
-
+ 
 \hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
-
-
+ 
 \newcommand{\added}[1]{#1}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
@@ -75,7 +75,7 @@
 \newcommand{\figureplan}[2]{\fbox{\parbox[c][42mm][c]{0.93\linewidth}{\centering\small
 \textbf{Figure assembly pending: #1}\\[4pt]#2\\[4pt]
 \footnotesize Panel specifications and source paths: FIGURE\_GUIDE.md}}}
-
+ 
 \title{\LARGE\bfseries SilentMethyl: a multimodal framework for CpG methylation prediction and local variant-effect inference}
 \author{%
   Samuel Zhang$^{1,2}$, Shaojun Pei$^{1,2,*}$, and Gil Alterovitz$^{1,2,*}$ \\[0.5em]
@@ -87,31 +87,52 @@
 }
 \renewcommand{\thepage}{\arabic{page}}
 \date{}
-
-
+ 
 \begin{document}
 \maketitle
 \begin{abstract}
-Predicting how nucleotide variants influence local methylation remains challenging. We developed SilentMethyl, a multimodal framework integrating DNA sequence with epigenomic context to predict methylation and infer local variant effects. SilentMethyl achieved a beta-value MAE of 0.0914 and ROC-AUC of 0.9744 across 26,570 held-out CpGs, outperforming sequence-only and context-only models as well as retrained CpGenie and DeepCpG. Context reduced prediction error by 22.4\% and 22.9\% at CpGs with high ATAC-seq or H3K27ac signal, respectively. Cross-tissue predictions were most accurate at CpGs with low methylation variability across tissues. Predicted effects showed modest concordance with independent mQTL and allele-specific methylation data, with signed Spearman correlations of 0.236 in eGTEx breast and 0.149 in GENOA blood. Variant-CpG distance contributed substantially to apparent discrimination of mQTL-associated variants, with fusion AUROC decreasing from 0.600 to 0.556 after distance matching. Context influenced variant predictions, but fusion did not clearly outperform sequence-only on external validation benchmarks. SilentMethyl also predicted a local methylation change around a pathogenic STK11 stop-gain variant and independently prioritized a synonymous NCOA2 variant among 440 held-out TCGA-BRCA SNV-CpG pairs. Overall, SilentMethyl provides a multimodal framework for accurate CpG methylation prediction and inference of local variant effects, enabling variant prioritization for targeted experimental validation.
+Predicting how nucleotide variants influence local methylation remains challenging. We developed SilentMethyl, a multimodal framework that integrates CpG-centered DNA sequence with reference epigenomic context through a gated fusion mechanism to predict methylation and infer local variant effects. On 26,570 held-out CpGs, SilentMethyl achieved a beta-value MAE of 0.0914 and ROC-AUC of 0.9744, outperforming sequence-only and context-only models as well as retrained CpGenie and DeepCpG. Epigenomic context yielded the largest gains at accessible, active regulatory loci. Predicted variant effects showed modest concordance with independent mQTL and allele-specific methylation data. To examine model behavior, we performed gate decomposition analysis, which separates changes in sequence representations from changes in fusion gate weights. This analysis shows that reference epigenomic context can influence predicted variant effects through changes in gate weights, even when the context features themselves remain fixed, providing a way to examine how the model weights sequence and context contributions. Although the fusion model did not clearly outperform the sequence-only model on external benchmarks, the analysis helps clarify the role of context in the model’s predictions. SilentMethyl also prioritized candidate variants, including a pathogenic STK11 stop-gain and a synonymous NCOA2 variant in TCGA-BRCA. Overall, SilentMethyl provides a multimodal framework for accurate CpG methylation prediction and prioritization of local variant effects, with gate decomposition offering additional insight into how the model uses sequence and context information.
 \end{abstract}
-
+ 
+\noindent\textbf{Keywords:} DNA Methylation, Multimodal Learning, Epigenomic Context, Variant effect prediction, Variant prioritization
+ 
+\section*{Key Points}
+\begin{itemize}
+\item SilentMethyl combines a fine-tuned DNA sequence encoder with reference epigenomic context through gated fusion to predict CpG methylation and local variant effects.
+\item Fusion predicted baseline methylation more accurately than sequence-only, context-only, CpGenie and DeepCpG models, with large improvements at active regulatory regions.
+\item Predicted variant effects showed modest agreement with independent mQTL and allele-specific methylation data, but fusion did not clearly outperform the sequence-only model on these tests.
+\item SilentMethyl can prioritize variants for experimental follow-up, as shown for candidates in \textit{NCOA2} and \textit{STK11}.
+\end{itemize}
+ 
 \section{Introduction}
-DNA methylation is a major component of epigenetic regulation and is closely associated with genomic context, chromatin organization, and transcriptional activity \cite{jones2012functions,schubeler2015function}. Single-nucleotide variants (SNVs) can also be associated with local differences in DNA methylation, providing a potential link between genetic variation and epigenetic regulation. However, directly characterizing the methylation consequences of individual variants remains challenging because datasets containing matched genetic and epigenetic measurements are limited, while experimental testing of large numbers of candidate variants is difficult. Computational models that predict CpG methylation from genomic information may therefore provide a useful means of identifying loci and variants for downstream functional investigation.
-
-Deep learning approaches have shown that DNA sequence contains substantial information for predicting methylation and other regulatory properties \cite{angermueller2017deepcpg,zhou2015predicting,avsec2021effective,camillo2024cpgpt}. Existing methylation-prediction frameworks use different combinations of local sequence, neighboring methylation measurements, tissue information, and epigenomic features. CpGenie predicts CpG methylation from local DNA sequence and evaluates sequence substitutions using methylation quantitative trait loci (mQTLs) \cite{zeng2017cpgenie}, whereas other approaches incorporate tissue-specific or chromatin information, including INTERACT, DeepMethylation, Methven, and more recent multi-cell-type methylation models \cite{zhou2022interact,li2026deepmethylation,liu2025methven,jin2026melody}. Together, these studies indicate that both DNA sequence and the surrounding regulatory environment can contribute to methylation prediction.
-
-However, predicting the methylation state of a genomic locus and predicting the change in methylation caused by a nucleotide substitution are related but distinct problems. A model can predict baseline methylation accurately without necessarily predicting a local variant effect with comparable accuracy. This distinction is particularly important when reference epigenomic features are incorporated into the model. Chromatin accessibility, histone modifications, and evolutionary conservation may provide useful information about the methylation state at a CpG locus, whereas paired REF and ALT sequences are evaluated at the same genomic locus and therefore share the same reference epigenomic context. Context can still influence how a sequence change is interpreted by the model, but improved prediction of baseline methylation does not necessarily imply improved prediction of the allelic difference. Baseline methylation prediction and variant-effect prediction should therefore be evaluated separately.
-
-A separate challenge is how variant-effect predictions should be evaluated. Because substitutions are scored within a CpG-centered sequence window, predicted effects can depend not only on the nucleotide change and its local sequence environment, but also on the position of the variant relative to the target CpG. Experimentally associated variant--CpG pairs may likewise differ systematically in distance from control pairs. As a result, apparent discrimination of methylation-associated variants can partly reflect distance-related positional information. Controlling for variant--CpG distance is therefore important when assessing whether predicted effect magnitudes preferentially identify associated variants.
-
-To address these questions, we developed SilentMethyl, a multimodal framework for predicting CpG methylation and local variant effects by integrating DNA sequence with reference epigenomic context. SilentMethyl was designed to evaluate these two tasks separately. Baseline methylation performance was assessed on chromosome-level held-out CpGs, whereas variant-effect predictions were compared with independent mQTL association estimates and allele-specific methylation data as external evidence of allele-associated methylation differences. We further evaluated whether predicted effect magnitudes could distinguish associated from control variant--CpG pairs before and after controlling for variant--CpG distance, and examined how reference epigenomic context influenced predicted variant effects.
-
-SilentMethyl achieved accurate baseline methylation prediction on 26,570 held-out CpGs, with a beta-value MAE of 0.0914 and ROC-AUC of 0.9744, outperforming the sequence-only and context-only models as well as CpGenie and DeepCpG retrained on the same data splits. Incorporating epigenomic context consistently improved baseline methylation prediction, although the magnitude of improvement varied across regulatory environments. In contrast, prediction of local variant effects was substantially more challenging. Predicted effects showed modest concordance with independent mQTL association estimates and allele-specific methylation data, and discrimination of mQTL-associated variants was reduced after matching for variant--CpG distance. Although epigenomic context influenced the predicted variant effects, the fusion model did not clearly outperform the sequence-only model on these external benchmarks. Together, these findings highlight the distinction between predicting methylation state and predicting methylation changes associated with nucleotide variation, and support the use of SilentMethyl as a prioritization tool for identifying variants with potential local methylation effects for targeted downstream functional validation.
-
+DNA methylation is a major component of epigenetic regulation and is closely associated with genomic context, chromatin organization, and transcriptional activity \cite{jones2012functions,schubeler2015function}. Single-nucleotide variants (SNVs) can also be associated with local differences in DNA methylation. However, directly characterizing the methylation consequences of individual variants remains challenging because datasets containing matched genetic and epigenetic measurements are limited, while experimental testing of large numbers of candidate variants is difficult. Computational models that predict CpG methylation from genomic information may therefore provide a useful means of identifying loci and variants for downstream functional investigation.
+ 
+Deep learning approaches have shown that DNA sequence contains substantial information for predicting methylation and other regulatory properties \cite{angermueller2017deepcpg,zhou2015predicting,avsec2021effective,camillo2024cpgpt}. CpGenie predicts CpG methylation from local DNA sequence and evaluates sequence substitutions using methylation quantitative trait loci (mQTLs) \cite{zeng2017cpgenie}, whereas other approaches incorporate tissue-specific or chromatin information, including INTERACT, DeepMethylation, Methven, and more recent multi-cell-type methylation models \cite{zhou2022interact,li2026deepmethylation,liu2025methven,jin2026melody}. Together, these studies indicate that both DNA sequence and the surrounding regulatory environment can contribute to methylation prediction.
+ 
+However, predicting the methylation state of a genomic locus and predicting the change in methylation caused by a nucleotide substitution are related but distinct problems. A model can predict baseline methylation accurately without necessarily predicting a local variant effect with comparable accuracy. Chromatin accessibility, histone modifications, and evolutionary conservation may provide useful information about the methylation state at a CpG locus, whereas paired REF and ALT sequences are evaluated at the same genomic locus and therefore share the same reference epigenomic context. Baseline methylation prediction and variant-effect prediction should therefore be evaluated separately.
+ 
+A separate challenge is how variant-effect predictions should be evaluated. Because substitutions are scored within a CpG-centered sequence window, predicted effects can depend on the position of the variant relative to the target CpG. Experimentally associated variant--CpG pairs may likewise differ systematically in distance from control pairs. As a result, apparent discrimination of methylation-associated variants can partly reflect distance-related positional information.
+ 
+To address these questions, we developed SilentMethyl, a multimodal framework for predicting CpG methylation and local variant effects by integrating DNA sequence with reference epigenomic context(Fig.~\ref{fig:silentmethyl_workflow}). SilentMethyl was designed to evaluate these two tasks separately. Baseline methylation performance was assessed on chromosome-level held-out CpGs, whereas variant-effect predictions were compared with independent mQTL association estimates and allele-specific methylation data. We further evaluated whether predicted effect magnitudes could distinguish associated from control variant--CpG pairs before and after controlling for variant--CpG distance, and examined how reference epigenomic context influenced predicted variant effects.
+ 
+SilentMethyl achieved accurate baseline methylation prediction on 26,570 held-out CpGs, outperforming the sequence-only and context-only models as well as CpGenie and DeepCpG retrained on the same data splits. In contrast, prediction of local variant effects was substantially more challenging. Although epigenomic context influenced the predicted variant effects, the fusion model did not clearly outperform the sequence-only model on external benchmarks. Together, these findings highlight the distinction between predicting methylation state and predicting methylation changes associated with nucleotide variation, and support the use of SilentMethyl as a prioritization tool for identifying variants with potential local methylation effects.
+ 
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{fig1}
+\caption{\textbf{SilentMethyl separates baseline methylation prediction from variant-effect evaluation.}
+\textbf{a}, Cohort-median methylation targets, chromosome splits and model inputs.
+\textbf{b}, Sequence and context models are trained separately, then frozen for fusion training.
+\textbf{c}, Normalized sequence and context representations are combined through learned gates.
+\textbf{d}, Baseline testing, external variant evaluation and variant prioritization. WT and MUT use the same context, and difference predictions are averaged across forward and reverse-complement orientations.}
+\par\medskip{\footnotesize\noindent Alt text: Workflow diagram showing breast methylation targets from The Cancer Genome Atlas, chromosome splits, separate sequence and context models joined by gated fusion, and the evaluation and prioritization steps.\par}
+\label{fig:silentmethyl_workflow}
+\end{figure}
+ 
 \section{Methods}
 \subsection{Data construction}
-Methylation beta labels were constructed from the TCGA-BRCA HM450 matrix \cite{tcga2012breast,grossman2016gdc}. Using a sample-type-11 filter, 97 solid-tissue-normal columns were selected from 893 total. We checked that these 97 columns represented 97 unique participants without duplicate samples.
-
+Methylation beta labels were constructed from the TCGA-BRCA HM450 matrix \cite{tcga2012breast,grossman2016gdc}. Using a sample-type-11 filter, 97 solid-tissue-normal columns from 97 unique patients were selected from 893 total.
+ 
 We represented single-probe methylation as the median of patient beta values. For CpG $i$, if $O_i$ represents the set of patients with a recorded methylation measurement at CpG $i$, then
 \begin{gather*}
 \beta_i=\operatorname{median}_{s\in O_i}\beta_{i,s},
@@ -120,13 +141,13 @@ We represented single-probe methylation as the median of patient beta values. Fo
 M_i=\log_2\left(\frac{\widetilde\beta_i}{1-\widetilde\beta_i}\right).
 \end{gather*}
 The transformation from beta to $M$-values follows \cite{du2010betamvalue}. 
-
+ 
 All probes required an exact CpG centered DNA sequence and a valid reference context window. None of the 418,486 probes in our combined dataset were flagged by HM450's \texttt{MASK\_general} filter. Median CpG probe coverage in our dataset was 97 out of 97 total, and 95.1\% of loci had at least 78 valid patients (Supplementary Fig.~S1). Probe coordinates and DNA sequence were then pulled from the hg38 HM450 annotation resource \cite{zhou2017infinium,chen2013crossreactive}.
-
+ 
 The data was split by chromosome into training, validation, and test sets before model training. Chromosomes 10--11 formed the validation set, chromosomes 8--9 formed the test set, and the remaining chromosomes formed the training set. The corresponding locus counts were 345,359, 46,557 and 26,570. By separating data by chromosome, we ensured no sequence windows overlapped between training, validation, and testing sets. We performed three additional single-seed evaluations on test chromosomes 12/18, 4/20 and 13/15/21. 
-
-Each DNA input comprised a 1,000-bp CpG-centered sequence. The target CpG nucleotides were located at 499 and 500(zero-indexed). The epigenetic input comprised of seven breast-epithelium attributes, including ATAC-seq chromatin accessibility and six histone marks(H3K4me3, H3K27ac, H3K27me3, H3K9me3, H3K36me3, H3K4me1), averaged across a CpG centered 100 bp sequence. Breast context also contained two PhyloP scores for the two nucleotides in the center CpG \cite{pollard2010phylop}. A missingness mask was assigned to each feature. Missing values were imputed using the corresponding feature's global median. The reference data were derived from shared resources and were not patient-specific.
-
+ 
+Each DNA input comprised a 1,000-bp CpG-centered sequence. The target CpG nucleotides were located at 499 and 500(zero-indexed). The epigenetic input comprised of seven breast-epithelium attributes, including ATAC-seq chromatin accessibility and six histone marks(H3K4me3, H3K27ac, H3K27me3, H3K9me3, H3K36me3, H3K4me1), averaged across a CpG centered 100 bp sequence. Breast context also contained two PhyloP scores for the two nucleotides in the center CpG \cite{pollard2010phylop}. A missingness mask was assigned to each feature. Missing values were imputed using the corresponding feature's global median.
+ 
 \subsection{Models and staged training}
 The sequence module comprised a pretrained DNABERT-2 (117M) transformer \cite{zhou2024dnabert2}, followed by a convolutional layer. Masked attention pooling was then applied:
 \[
@@ -134,18 +155,18 @@ The sequence module comprised a pretrained DNABERT-2 (117M) transformer \cite{zh
 \mathbf h_{\rm seq}=\sum_{t\in V}\alpha_t\mathbf e_t,
 \]
 where $V$ contains non-padding positions and $\mathbf e_t$ denotes the embedding at position $t$. This produced a 768-dimensional sequence representation. The context component consisted of an MLP mapping the 18-dimensional reference input (nine features and nine masks) to a second 768-dimensional vector, $\mathbf h_{\rm ctx}$.
-
+ 
 After LayerNorm, the two embeddings were concatenated into a 1,536-dimensional vector and passed through a gating MLP that produced $g_{\rm seq}$ and $g_{\rm ctx}$. The fused embedding was
 \[
 \mathbf z=g_{\rm seq}\widetilde{\mathbf h}_{\rm seq}
 +g_{\rm ctx}\widetilde{\mathbf h}_{\rm ctx}.
 \]
 Two prediction heads used this embedding. The regression head predicted $M$, converted to beta by $\widehat\beta=2^{\widehat M}/(1+2^{\widehat M})$. The classification head produced a methylation probability, with the binary call defined by a threshold of 0.5. The training objective was the sum of Huber loss ($\delta=1.345$) on regression and binary cross-entropy on classification. 
-
+ 
 Sequence and context models were trained independently with AdamW\cite{loshchilov2019adamw}, with DNABERT-2 fully fine-tuned. Sequence, context, and fusion training used up to 10, 15, and 10 epochs and learning rates of $2\times10^{-5}$, $10^{-3}$, and $5\times10^{-4}$, respectively. During fusion training, the component models were frozen and only the normalization, gating, and prediction modules were updated. Forward or reverse-complement DNA orientation was chosen with equal probability for each probe. For each model seed of 42, 43, and 44, the checkpoint model was chosen by lowest validation beta MAE. 
-
+ 
 Primary prediction metrics included RMSE and MAE for both $\beta$ and $M$ values for regression, and ROC-AUC for classification. We also rebuilt CpGenie and DeepCpG's DNA module and trained them on the same settings as our models. In addition, we included composition and reverse-complement-collapsed $k$-mer ridge models as simpler sequence baselines.
-
+ 
 \subsection{Paired scoring and synonymous variant construction}
 For each SNV, predicted methylation difference was calculated and averaged across forward and reverse complement strands: 
 \begin{align*}
@@ -153,85 +174,51 @@ For each SNV, predicted methylation difference was calculated and averaged acros
 +&\widehat\beta_{\mathrm{ALT,RC}}-\widehat\beta_{\mathrm{REF,RC}}\big].
 \end{align*}
 $\Delta\widehat M$ was defined similarly. The reference context was held fixed between alleles. 
-
+ 
 Tagged somatic sSNVs were obtained through the GDC and amino acid preservation was verified through hg38 and GENCODE v44 \cite{grossman2016gdc,frankish2021gencode}. Variants were then matched with the closest existing HM450 CpG probe. 440 unique variants remained after filtering out variants with probes flagged by \texttt{MASK\_general} and outside the 1000 bp window of their CpG.
 Variants were prioritized by $|\Delta\widehat\beta|$, predicted from the seed-42 model. For each variant, we recorded FWD-RC prediction difference, and relative rank against other synonymous variants with similar mutation context and distance to CpG. Nonsynonymous examples were processed through the same scoring procedure as well. 
-
+ 
 \subsection{External mQTL evaluation}
 We converted GENOA coordinates \cite{shang2023genoa} from hg19 to hg38 and checked that REF alleles matched the reference genome. We also adjusted reported effect signs to match the model's REF-to-ALT direction. After ensuring that all variants fell in the target probe sequence window, we were left with 66,495 held-out pairs. Removing variants that created or destroyed a CpG left 42,866 pairs, including 4,037 significant ones at $p<5\times10^{-8}$. In eGTEx breast \cite{oliva2023mqtl}, 76,893 pairs remained after sequence window filtering, including 418 significant pairs that did not create or destroy a CpG. We used a significance cutoff of $1.483\times10^{-5}$. 
-
+ 
 Signed Spearman correlation compared predicted and measured effect rankings. Directional agreement and AUROC evaluated how often difference signs matched, and whether predictions separated positive from negative measured effects, respectively. Absolute predicted and measured effects were also correlated to compare magnitude rankings. Discrimination AUROC tested if the magnitude of predicted differences separated significant from nonsignificant pairs. We also matched variants by variant--CpG distance within 10 bp and compared models on these pairs. Distance-only AUROC checked if distance still separated these matched groups.
-
-A smaller positive-control analysis used significant eGTEx breast lead mQTLs ($q<0.05$) at held-out CpGs. Filtering out CpG-destructive variants left 81 associations from 70 unique variants. We also repeated the analysis without variants on or directly adjacent to their probe. For a separate comparison, we matched significant and nonsignificant lead variants ($q\geq0.5$) on chromosome and minor allele frequency, allowing a frequency difference of at most 0.05. We matched mQTLs by similar distance, baseline methylation and base-change type. This produced 35 matched pairs from 53 significant and 51 nonsignificant variants. We resampled matched pairs for confidence intervals and randomly swapped labels within each pair to test discrimination against random chance.
-
+ 
+A smaller positive-control analysis used significant eGTEx breast lead mQTLs ($q<0.05$) at held-out CpGs. Filtering out CpG-destructive variants left 81 associations from 70 unique variants. For a separate comparison, we matched significant and nonsignificant lead variants ($q\geq0.5$) on chromosome and minor allele frequency, allowing a frequency difference of at most 0.05. We matched mQTLs by similar distance, baseline methylation and base-change type. This produced 35 matched pairs from 53 significant and 51 nonsignificant variants. We resampled matched pairs for confidence intervals and randomly swapped labels within each pair to test discrimination against random chance.
+ 
 \subsection{Allele-specific methylation evaluation}
-We used allele-specific methylation (ASM) data from the Rosenski--Dor--Kaplan \cite{rosenski2025asm} and Do--Tycko \cite{do2020asm} cohorts. We only included variants on held-out chromosomes and within the 1,000-bp CpG-centered DNA sequence. For Do--Tycko, predicted $\Delta\widehat M$ was averaged across scored CpGs in each index SNP's differentially methylated region (DMR), giving 722 SNP-level comparisons. Predicted differences were evaluated using direction agreement, signed Spearman correlation and directional AUROC, which measures how well signed predictions separate positive from negative measured effects. These tests all used a fixed model seed of 42. 
-
-We built control datasets to test if predicted effects separated ASM from controls for each cohort. Rosenski controls were loci with bimodal methylation but no ASM, while Do--Tycko controls were loci outside DMRs. Both were matched by variant--CpG distance. These test sets contained 6,910 and 10,746 variant--CpG pairs, respectively. Confidence intervals were constructed based on resampled 1Mb blocks, using 179 blocks for the Do--Tycko signed analysis and 242 for the Rosenski discrimination analysis. The additional restriction of $|\Delta\beta_{\mathrm{observed}}|\geq0.2$ was applied after the initial analysis. Detailed sampling procedures and confidence intervals for each model are provided in Supplementary Table~S2.
-
+We used allele-specific methylation (ASM) data from the Rosenski--Dor--Kaplan \cite{rosenski2025asm} and Do--Tycko \cite{do2020asm} cohorts. We only included variants on held-out chromosomes and within the 1,000-bp CpG-centered DNA sequence. For Do--Tycko, predicted $\Delta\widehat M$ was averaged across scored CpGs in each index SNP's differentially methylated region (DMR), giving 722 SNP-level comparisons. Predicted differences were evaluated using direction agreement, signed Spearman correlation and directional AUROC. These tests all used a fixed model seed of 42. 
+ 
+We built control datasets to test if predicted effects separated ASM from controls for each cohort. Rosenski controls were loci with bimodal methylation but no ASM, while Do--Tycko controls were loci outside DMRs. Both were matched by variant--CpG distance. These test sets contained 6,910 and 10,746 variant--CpG pairs, respectively. Confidence intervals were constructed based on resampled 1Mb blocks, using 179 blocks for the Do--Tycko signed analysis and 242 for the Rosenski discrimination analysis. Detailed sampling procedures and confidence intervals for each model are provided in Supplementary Table~S2.
+ 
 \subsection{Transfer and gate decomposition}
-For multi-tissue training, we assigned each probe to one tissue so that a fixed DNA sequence was not assigned different methylation targets from multiple tissues. Colon, kidney and lung targets were built from TCGA HM450 solid-tissue-normal samples (TCGA-COAD, 38; TCGA-KIRC, 160; TCGA-LUAD and TCGA-LUSC, 74), using the same context features from tissue-matched ENCODE tracks. Training probes were drawn from probes covered in every tissue and randomly assigned in equal numbers (115,119 per tissue). The breast-held-out model excluded breast data from training and validation and was evaluated on the same breast test CpGs as the breast-trained model. We compared prediction error with measured cross-tissue methylation variance, both before and after controlling for mean methylation. The breast-held-out model used one training seed and was compared with the three-seed breast-only mean. 
-
+For multi-tissue training, we assigned each probe to one tissue so that a fixed DNA sequence was not assigned different methylation targets from multiple tissues. Colon, kidney and lung targets were built from TCGA HM450 solid-tissue-normal samples (TCGA-COAD, 38; TCGA-KIRC, 160; TCGA-LUAD and TCGA-LUSC, 74), using the same context features from tissue-matched ENCODE tracks. Training probes were drawn from probes covered in every tissue and randomly assigned in equal numbers (115,119 per tissue). The breast-held-out model excluded breast data from training and validation and was evaluated on the same breast test CpGs as the breast-trained model. We compared prediction error with measured cross-tissue methylation variance, both before and after controlling for mean methylation. 
+ 
 To examine how sequence and gate changes contributed to each predicted variant effect, we changed them one at a time. Let $H$ be the trained regression head, $d_R$ and $d_A$ the normalized REF and ALT sequence representations, and $c$ the fixed normalized context representation. The weights $g_d$ and $g_c$ are the sequence and context gate weights, with $R$ and $A$ indicating the allele used to calculate them. We constructed four representations:
-
+ 
 \begin{align*} z_R&=g_{d,R}d_R+g_{c,R}c,\\ z_S&=g_{d,R}d_A+g_{c,R}c,\\ z_D&=g_{d,A}d_A+g_{c,R}c,\\ z_A&=g_{d,A}d_A+g_{c,A}c. \end{align*}
-
-Starting from the REF representation $z_R$, we first replaced the sequence representation with its ALT value to obtain $z_S$, then replaced the sequence-gate weight to obtain $z_D$, and finally the context-gate weight to obtain the full ALT representation $z_A$. The prediction changes $H(z_S)-H(z_R)$, $H(z_D)-H(z_S)$ and $H(z_A)-H(z_D)$ define the sequence, sequence-gate and context-gate components. These changes sum to the full predicted variant effect. The last two components together form the combined gate contribution.
-
+ 
+Starting from the REF representation $z_R$, we first replaced the sequence representation with its ALT value to obtain $z_S$, then replaced the sequence-gate weight to obtain $z_D$, and finally the context-gate weight to obtain the full ALT representation $z_A$. The prediction changes $H(z_S)-H(z_R)$, $H(z_D)-H(z_S)$ and $H(z_A)-H(z_D)$ define the sequence, sequence-gate and context-gate components. The last two components together form the combined gate contribution.
+ 
 We calculated fusion components separately for forward and reverse-complement orientations and then averaged them. Partial rank correlations measured the relationship between gate contributions and observed effects after controlling for the sequence component. We also compared predictions using unchanged context, context shuffled between probes and context replaced with feature medians. For each prediction type, we divided the mean absolute change by the standard deviation of the original predictions, so changes in baseline methylation and variant effects can be compared on a common scale. 
-
+ 
 \subsection{Statistical analysis and interpretation controls}
-We calculated confidence intervals by repeatedly resampling  1-Mb genomic blocks to keep nearby observations together. Paired comparisons of baseline methylation models used 5,000 sampling repeats. Analyses on primary external cohorts and ASM used 2,000 repeats, cross-cohort analyses used 500, and gate analyses used 1,000. Stratified fusion gains and uncertainty correlations used 2,000, transfer-error intervals used 400, and comparisons with retrained published models on external cohorts, motif analyses and GWAS analyses used 500. Standard deviations across training seeds were reported separately from block sampling intervals, since they measure different sources of variation. Additional chromosome splits were trained and evaluated separately. 
-
-After model evaluation, we grouped held-out probes by GENCODE region, position relative to CpG islands and chromatin-signal quartiles. We calculated absolute improvement in each group as sequence-only $\beta$ MAE minus fusion $\beta$ MAE. Relative improvement was this difference over sequence-only $\beta$ MAE.
-
-We tested whether disagreement between forward and reverse-complement predictions could identify less reliable predictions. We compared this measure with prediction variability across training seeds, a score measuring closeness to $\widehat\beta=0.5$ ($-|\widehat\beta-0.5|$), and a random control. We measured how each score correlated with prediction error. We also tested how average error changed as predictions with higher uncertainty scores were removed. These analyses were done on both the $\beta$ and $M$ scales, and within groups of similar predicted $\beta$ values.
-
-We also identified JASPAR motifs on both DNA strands \cite{rauluseviciute2024jaspar}. For each motif, we found the highest scoring WT match and scored the MUT sequence at the same position and orientation. We then tested if changes in motif scores were related to predicted methylation effects, while controlling for sequence composition, variant--CpG distance and the type of base change. We also adjusted for the increased chance of false positives when testing many motifs.
-
-We identified GWAS-listed variants \cite{cerezo2025gwas} by rsID or genomic coordinate among held-out variant--CpG pairs with measured mQTL $p<0.05$. We matched listed and unlisted variants by variant--CpG distance and allele frequency, then tested if listed variants were more common among pairs with larger predicted difference magnitudes. Confidence intervals were calculated by resampling genomic blocks. More details and source data are provided in the Supplementary data.
-
-
+We calculated confidence intervals by repeatedly resampling  1-Mb genomic blocks to keep nearby observations together. Paired comparisons of baseline methylation models used 5,000 sampling repeats. Primary external cohort, ASM, stratified fusion gain and uncertainty analyses used 2,000, gate analyses used 1,000, and the remaining analyses used 400--500.
+ 
+After model evaluation, we grouped held-out probes by GENCODE region, position relative to CpG islands and chromatin-signal quartiles. We calculated absolute improvement in each group as sequence-only $\beta$ MAE minus fusion $\beta$ MAE. Relative improvement was this difference over sequence-only $\beta$ MAE. Methods for the prediction-disagreement and JASPAR motif analyses \cite{rauluseviciute2024jaspar} are provided in the Supplementary data.
+ 
+We identified GWAS-listed variants \cite{cerezo2025gwas} by rsID or genomic coordinate among held-out variant--CpG pairs with measured mQTL $p<0.05$. We matched listed and unlisted variants by variant--CpG distance and allele frequency, then tested if listed variants were more common among pairs with larger predicted difference magnitudes.
+ 
+\FloatBarrier
 \section{Results}
 \subsection{Multimodal fusion accurately predicts baseline CpG methylation}
 \label{sec:performance}
-SilentMethyl's fusion model combines a 1,000-bp CpG-centered sequence with reference epigenomic data through gated fusion (Fig.~\ref{fig:silentmethyl_workflow}). The sequence component uses DNABERT-2 followed by convolution and attention pooling. The context component uses seven accessibility/chromatin values and two conservation scores along with missingness masks. WT and MUT sequences are scored using the same model and reference context, which allows single probe accuracy and variant effect prediction to be tested separately. Since methylation targets are cohort medians, baseline inference predicts methylation at CpG sites rather than in individual patients. All baseline prediction results were obtained on the 26,570-probe test set. 
-
-The fusion model had the strongest performance across all evaluation metrics and seeds, suggesting that DNA sequence and epigenomic context complement each other in predicting DNA methylation. The context MLP established a good baseline $\beta$ MAE of $0.1022 \pm 0.00003$ and ROC-AUC $0.9658 \pm 0.00001$ (mean $\pm$ standard deviation across seeds 42--44). The sequence model reached $\beta$ MAE $0.1099 \pm 0.0008$ and ROC-AUC $0.9569 \pm  0.0007$, so the context-only model was stronger than the sequence model on these two metrics. However, the best results came from the fusion model, which reduced $\beta$ MAE by 16.8\% to $0.0914 \pm 0.0037$ compared with the sequence model and raised ROC-AUC to $0.9744 \pm  0.0025$ (Fig.~\ref{fig:performance}a,\,b). The fusion gates also indicate the relative contributions of the two modalities during inference. 
-
-Composition and $k$-mer ridge models had $\beta$ MAEs of 0.1954 and 0.1565. When retrained on identical splits, CpGenie and DeepCpG's DNA module reached $0.1281 \pm 0.0013$ and $0.1253 \pm 0.0005$, respectively (Supplementary Table~S1). Both published models outperformed our simpler baselines but did worse against our sequence and fusion models. However, our sequence model uses a large pretrained encoder, so its improvement over other published models cannot be attributed to transformer architecture alone.
-
-The fusion model's improvement was not limited to one specific train/val/test chromosome split. Fusion achieved beta MAEs of 0.0873, 0.0934 and 0.0862 on testing chromosomes 12/18, 4/20 and 13/15/21, respectively, improving on the sequence-only model in each split (Fig.~\ref{fig:performance}f). This demonstrates model consistency across multiple chromosome splits on the same cohort. 
-
-We also checked if model performance could be impacted by similar training sequences or SNP-related issues. Only four test sequences had a 31-mer Jaccard similarity above 0.5 to their closest training sequence. Removing SNP flagged probes barely changed fusion $\beta$ MAE from 0.0914 to 0.0915. These tests mitigate train-test similarity and SNP concerns, but do not encompass all possible sources of bias. 
-
-\begin{figure*}
+SilentMethyl's fusion model combines a 1,000-bp CpG-centered sequence with reference epigenomic data through gated fusion (Fig.~\ref{fig:silentmethyl_workflow}). Since methylation targets are cohort medians, baseline inference predicts methylation at CpG sites rather than in individual patients. 
+ 
+The fusion model had the strongest performance across all evaluation metrics and seeds. The context MLP established a good baseline $\beta$ MAE of $0.1022 \pm 0.00003$ and ROC-AUC $0.9658 \pm 0.00001$ (mean $\pm$ standard deviation across seeds 42--44). The sequence model reached $\beta$ MAE $0.1099 \pm 0.0008$ and ROC-AUC $0.9569 \pm  0.0007$. However, the best results came from the fusion model, which reduced $\beta$ MAE by 16.8\% to $0.0914 \pm 0.0037$ compared with the sequence model and raised ROC-AUC to $0.9744 \pm  0.0025$ (Fig.~\ref{fig:performance}a,\,b).
+ 
+\begin{figure}[!tbp]
 \centering
-\includegraphics[width=\textwidth]{fig1.pdf}
-\caption{\textbf{SilentMethyl separates baseline methylation prediction from variant-effect evaluation.}
-\textbf{a}, Cohort-median methylation targets, chromosome splits and model inputs.
-\textbf{b}, Sequence and context models are trained separately, then frozen for fusion training.
-\textbf{c}, Normalized sequence and context representations are combined through learned gates.
-\textbf{d}, Baseline testing, external variant evaluation and variant prioritization. WT and MUT use the same context, and difference predictions are averaged across forward and reverse-complement orientations.}
-\label{fig:silentmethyl_workflow}
-\end{figure*}
-
-\subsection{Epigenomic context shapes prediction gains and cross-tissue generalization}
-Stratified biological and epigenomic groups showed certain patterns in sequence-to-fusion improvement. Fusion reduced beta MAE across every GENCODE region, CpG island status, ATAC-seq, and H3K27ac stratum. Large relative improvements came from the highest ATAC-seq and H3K27ac quartiles, where error decreased by 22.4\% and 22.9\%, respectively (Fig.~\ref{fig:performance}g).
-
-These results show that the benefits of incorporating reference context vary across regulatory environments. Reference information may have provided useful complementary evidence at areas of high ATAC-seq and H3K27ac signal, while the sequence model may have struggled more in making accurate predictions there.
-
-CpG shores showed a larger absolute error improvement from fusion than islands, but their sequence-only error was also higher. Relative reductions were 17.3\% at shores and 18.4\% at islands. The highest H3K27me3 quartile had the smallest relative improvement among the tested groups, at 10.3\%, compared with 23.9\% in the lowest quartile. These results show that higher sequence-only error does not always lead to a larger improvement from fusion. 
-
-To evaluate multi-tissue performance, we trained an additional model across colon, kidney, and lung, while excluding breast data during training and model checkpoint selection. Each probe was assigned to a single tissue to prevent conflicting methylation targets across tissues. On the same 26,570 held-out chr8--9 CpGs, the breast held-out model achieved $\beta$ MAE 0.0978 and ROC-AUC 0.9693. Breast-excluded MAE was 0.0063 higher than the three seed breast fusion mean, while sequence only MAE was 0.0013 higher than its single-tissue counterpart. 
-
-Predictions were the most accurate at probes with similar methylation across different tissues. The beta MAE of breast-excluded sequence model predictions ranged from 0.045 in the lowest 10\% of cross-tissue variance to 0.197 in the highest (Fig.~\ref{fig:performance}e). Prediction error was correlated with cross-tissue methylation variance ($\rho=0.488$), even after controlling for mean methylation (partial $\rho=0.475$). The worst prediction decile contained more CpG shores than the remaining probes (34.8\% vs. 24.2\%), and fewer CpG islands (21.1\% vs. 31.0\%). The most inaccurate probes also had higher H3K4me1/H3K27me3 and lower ATAC-seq signal.
-
-These results show that transfer is more inaccurate at CpGs with larger methylation variance across tissues, but this does not imply that chromatin or DNA sequence alone explain tissue differences. In this analysis, it should also be noted that the breast-held-out model only used one training seed against the mean MAE of three distinct breast only models. 
-
-\begin{figure*}[t]
-\centering
-\IfFileExists{\figperformance.pdf}{\includegraphics[width=\textwidth]{\figperformance.pdf}}{\figureplan{prediction and transfer}{a Model accuracy\quad c Calibration\\e Repeated splits\quad f Relative fusion gain}}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{\figperformance}
 \caption{\textbf{Context improves methylation prediction, while tissue variance limits prediction transfer.}
 \textbf{a},\,\textbf{b}, $\beta$ MAE and ROC-AUC on 26,570 held-out CpGs on chromosomes 8--9. Bars show means across seeds 42--44, and error bars show variation among seeds. The two composition and k-mer ridge baselines do not need random seeding. Panel \textbf{b} starts at chance (0.5).
 \textbf{c}, Predicted versus observed $\beta$ for fusion at seed 42. The dashed line is $y=x$.
@@ -239,37 +226,32 @@ These results show that transfer is more inaccurate at CpGs with larger methylat
 \textbf{e}, Breast test error for models trained on colon, kidney and lung, grouped into deciles of cross-tissue methylation variance. Includes 26,558 CpGs with methylation measurements across all four tissues.
 \textbf{f}, Sequence and fusion MAE for each chromosome split at seed 42.
 \textbf{g}, Percentage reduction in MAE from sequence alone to fusion, grouped by chromatin-signal quartile and CpG-island class. Intervals and per-seed results are in Source Data. }
+\par\medskip{\footnotesize\noindent Alt text: Plots showing that fusion has the lowest methylation prediction error across models and chromosome splits, with the largest gains at high chromatin accessibility and H3K27 acetylation signal.\par}
 \label{fig:performance}
-
-\end{figure*}
-
+ 
+\end{figure}
+ 
+Composition and $k$-mer ridge models had $\beta$ MAEs of 0.1954 and 0.1565. When retrained on identical splits, CpGenie and DeepCpG's DNA module reached $0.1281 \pm 0.0013$ and $0.1253 \pm 0.0005$, respectively (Supplementary Table~S1). However, our sequence model uses a large pretrained encoder, so its improvement over other published models cannot be attributed to transformer architecture alone.
+ 
+Fusion achieved beta MAEs of 0.0873, 0.0934 and 0.0862 on testing chromosomes 12/18, 4/20 and 13/15/21, respectively, improving on the sequence-only model in each split (Fig.~\ref{fig:performance}f).
+ 
+We also checked if model performance could be impacted by similar training sequences or SNP-related issues. Only four test sequences had a 31-mer Jaccard similarity above 0.5 to their closest training sequence. Removing SNP flagged probes barely changed fusion $\beta$ MAE from 0.0914 to 0.0915. 
+ 
+\subsection{Epigenomic context shapes prediction gains and cross-tissue generalization}
+Fusion reduced beta MAE across every GENCODE region, CpG island status, ATAC-seq, and H3K27ac stratum. Large relative improvements came from the highest ATAC-seq and H3K27ac quartiles, where error decreased by 22.4\% and 22.9\%, respectively (Fig.~\ref{fig:performance}g).
+ 
+CpG shores showed a larger absolute error improvement from fusion than islands, but their sequence-only error was also higher. Relative reductions were 17.3\% at shores and 18.4\% at islands. The highest H3K27me3 quartile had the smallest relative improvement among the tested groups, at 10.3\%, compared with 23.9\% in the lowest quartile. 
+ 
+To evaluate multi-tissue performance, we trained an additional model across colon, kidney, and lung, while excluding breast data during training and model checkpoint selection. On the same 26,570 held-out chr8--9 CpGs, the breast held-out model achieved $\beta$ MAE 0.0978 and ROC-AUC 0.9693. Breast-excluded MAE was 0.0063 higher than the three seed breast fusion mean, while sequence only MAE was 0.0013 higher than its single-tissue counterpart. 
+ 
+Predictions were the most accurate at probes with similar methylation across different tissues. The beta MAE of breast-excluded sequence model predictions ranged from 0.045 in the lowest 10\% of cross-tissue variance to 0.197 in the highest (Fig.~\ref{fig:performance}e). Prediction error was correlated with cross-tissue methylation variance ($\rho=0.488$), even after controlling for mean methylation (partial $\rho=0.475$).
+ 
 \subsection{Predicted local variant effects show modest concordance with independent allele-associated methylation evidence}
-To externally validate SilentMethyl's variant effect predictions, we tested the breast-trained models on eGTEx breast and GENOA African American whole-blood cohorts. These sets contained 76,893 and 66,495 variant--CpG pairs, respectively. Across the 42,866 selected GENOA pairs that did not create or destroy a CpG, 4,037 reached genome-wide significance (Fig.~\ref{fig:external}a).
-
-For the following signed analyses, we used 418 significant eGTEx pairs and 4,037 significant GENOA pairs while excluding variants that created or destroyed a CpG. Fusion achieved signed Spearman correlation 0.236 (0.098--0.392) in eGTEx and 0.149 (0.112--0.185) in GENOA. Direction agreement was 59.6\% (54.2--65.1\%) and 55.6\% (53.8--57.2\%), respectively (Fig.~\ref{fig:external}b,\,c). These results show modest agreement between predicted and measured methylation changes. However, because tissue, ancestry and cohort design all vary in this analysis, we cannot attribute differences between eGTEx and GENOA specifically to tissue matching or ancestry. Predicted and measured effects also use different scales, so these tests do not establish the accuracy of predicted effect magnitudes.
-
-In GENOA, pairs with $p>0.5$ showed almost no signed correlation ($\rho=-0.0006$) and direction agreement near random chance (49.8\%). Stronger associations showed clearer correspondence (Fig.~\ref{fig:external}f). Direction agreement was higher for variants within 50 bp of the target CpG (56.4\%) than for those more than 400 bp away (50.5\%).
-
-We also used a smaller positive control set of 81 breast mQTL associations from 70 variants. On this set, signed predictions separated positive from negative observed slopes with directional AUROC 0.863 (0.772--0.941). However, predicted effect magnitudes had weak consistency with measured effect magnitudes (Spearman $\rho=0.247$, 95\% confidence interval 0.020--0.442). In a matched analysis, predicted effect magnitudes only separated 35 significant mQTLs from controls with AUROC 0.505 (0.374--0.641). Therefore, the model was capable of ranking the direction of effects, but larger predicted changes did not clearly separate significant mQTLs from controls (Supplementary Fig.~S2).
-
-Allele-specific methylation (ASM) acts as an additional source of external validation on predicted WT--MUT differences, by measuring methylation on two separate alleles in heterozygous samples. In the Do--Tycko test, we averaged model predicted changes across scored CpGs in each SNP's differentially methylated region (DMR) and compared this average with the lab-measured allelic difference. We used 722 SNPs, including 328 with positive measured effects. Confidence intervals were constructed by resampling 179 genomic blocks.
-
-Fusion achieved direction agreement 0.590 (0.550--0.630), signed Spearman correlation 0.241 (0.180--0.299), and directional AUROC 0.628 (0.584--0.669). The sequence-only model scored slightly higher than fusion on all three metrics, but there was no clear advantage (Fig.~\ref{fig:external}g).
-
-Fusion also separated significant ASMs from controls in two independent datasets. Fusion AUROC was 0.5625 (0.533--0.593) in Rosenski--Dor--Kaplan and 0.5419 (0.508--0.580) in Do--Tycko, compared with sequence-only values of 0.5736 and 0.5432. Distance alone performed near random chance in both datasets, suggesting that the sequence and fusion models had the ability to separate ASMs from controls beyond variant--CpG distance alone. The datasets used different controls, so AUROCs should not be compared between them. The breast-only ASM analysis included just 53 SNPs and showed no clear improvement over chance, so ASM validation for accurate direction prediction specifically in breast tissue is limited.
-
-In a follow-up analysis, restricting absolute measured differences to $|\Delta\beta_{\mathrm{observed}}|\geq0.2$ only slightly increased direction agreement from 0.5900 to 0.6055. Larger ASM differences may reflect other linked variants instead of stronger effects from the target SNP alone, which could explain the minimal increase. In summary, ASM provides an indirect external test of single-variant predictions while extending evaluation beyond HM450 positions.
-
-\subsection{Variant-CpG distance accounts for part of apparent variant discrimination}
-Variant--CpG distance acted as a major confound in GENOA benchmark performance, since significant pairs were typically closer together than control pairs. Distance alone separated significant associations from nonsignificant controls with AUROC 0.595 (0.582--0.610), close to fusion's AUROC of 0.600 (0.586--0.615).  This means a model could appear to identify methylation-associated variants simply by predicting larger effects for variants closer to their paired probe.
-
-After matching significant and control pairs by distance, fusion achieved AUROC 0.556 (0.539--0.572), while the $k$-mer ridge model reached 0.5063 (0.4930--0.5191; Fig.~\ref{fig:external}d). This means that fusion retained some predictive information beyond variant--CpG distance and sequence composition to identify associated variants. However, the performance drop after distance-based matching shows that CpG--variant distance differences between associated and control pairs had a large contribution to the original results.
-
-Retrained CpGenie and DeepCpG models also showed similar performance on external validation. Fusion exceeded DeepCpG by 0.019 AUROC (0.005--0.033) on the same distance-matched GENOA pairs. Its difference from CpGenie was smaller, at 0.005 ($-0.013$--0.021), with no significant advantage. Therefore, more accurate baseline methylation prediction did not always lead to better separation of significant mQTLs from controls.
-
-\begin{figure*}[t]
+To externally validate SilentMethyl's variant effect predictions, we tested the breast-trained models on eGTEx breast and GENOA African American whole-blood cohorts (Fig.~\ref{fig:external}a).
+ 
+\begin{figure}[!tbp]
 \centering
-\IfFileExists{\figexternal.pdf}{\includegraphics[width=\textwidth]{\figexternal.pdf}}{\figureplan{external allelic evaluation}{a Association landscape\quad b Rank agreement\\d Distance controls\quad g ASM validation}}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{\figexternal}
 \caption{\textbf{External data support modest agreement with predicted variant effects.}
 \textbf{a}, Measured effects and significance for 42,866 held-out GENOA pairs that do not create or destroy a CpG. Genome-wide significant pairs are colored by whether fusion predicts the correct direction. Predictions in \textbf{a}--\textbf{c} are averaged across seeds 42--44.
 \textbf{b},\,\textbf{c}, Predicted and measured effect rank correlations in GENOA and eGTEx.  Shaded bands use its 95\% confidence limits from 500 resamples of 1-Mb blocks.
@@ -277,134 +259,417 @@ Retrained CpGenie and DeepCpG models also showed similar performance on external
 \textbf{e}, AUROC across variant--CpG distance groups.
 \textbf{f}, Fusion signed correlation and direction agreement across GENOA significance groups.
 \textbf{g}, ASM results. Different colors show improvement from random chance. Shaded intervals in \textbf{e} and \textbf{f} use genomic-block resampling. Full intervals and sample sizes are in Source Data and Supplementary Table~S2.}
+\par\medskip{\footnotesize\noindent Alt text: Plots comparing predicted and measured variant effects in methylation quantitative trait locus and allele-specific methylation data, showing modest agreement and weaker discrimination after distance matching.\par}
 \label{fig:external}
-\end{figure*}
-
+\end{figure}
+ 
+For the following signed analyses, we used 418 significant eGTEx pairs and 4,037 significant GENOA pairs while excluding variants that created or destroyed a CpG. Fusion achieved signed Spearman correlation 0.236 (0.098--0.392) in eGTEx and 0.149 (0.112--0.185) in GENOA. Direction agreement was 59.6\% (54.2--65.1\%) and 55.6\% (53.8--57.2\%), respectively (Fig.~\ref{fig:external}b,\,c). Because tissue, ancestry and cohort design all vary in this analysis, we cannot attribute differences between eGTEx and GENOA specifically to tissue matching or ancestry.
+ 
+In GENOA, pairs with $p>0.5$ showed almost no signed correlation ($\rho=-0.0006$) and direction agreement near random chance (49.8\%). Stronger associations showed clearer correspondence (Fig.~\ref{fig:external}f). Direction agreement was higher for variants within 50 bp of the target CpG (56.4\%) than for those more than 400 bp away (50.5\%).
+ 
+We also used a smaller positive control set of 81 breast mQTL associations from 70 variants. On this set, signed predictions separated positive from negative observed slopes with directional AUROC 0.863 (0.772--0.941). However, predicted effect magnitudes had weak consistency with measured effect magnitudes (Spearman $\rho=0.247$, 95\% confidence interval 0.020--0.442). In a matched analysis, predicted effect magnitudes only separated 35 significant mQTLs from controls with AUROC 0.505 (0.374--0.641). Therefore, the model was capable of ranking the direction of effects, but larger predicted changes did not clearly separate significant mQTLs from controls (Supplementary Fig.~S2).
+ 
+In the Do--Tycko ASM test, we used 722 SNPs, including 328 with positive measured effects. Fusion achieved direction agreement 0.590 (0.550--0.630), signed Spearman correlation 0.241 (0.180--0.299), and directional AUROC 0.628 (0.584--0.669). The sequence-only model scored slightly higher than fusion on all three metrics, but there was no clear advantage (Fig.~\ref{fig:external}g).
+ 
+Fusion also separated significant ASMs from controls in two independent datasets. Fusion AUROC was 0.5625 (0.533--0.593) in Rosenski--Dor--Kaplan and 0.5419 (0.508--0.580) in Do--Tycko, compared with sequence-only values of 0.5736 and 0.5432. Distance alone performed near random chance in both datasets, suggesting that the sequence and fusion models had the ability to separate ASMs from controls beyond variant--CpG distance alone. The datasets used different controls, so AUROCs should not be compared between them. The breast-only ASM analysis included just 53 SNPs and showed no clear improvement over chance, so ASM validation for accurate direction prediction specifically in breast tissue is limited.
+ 
+\subsection{Variant-CpG distance accounts for part of apparent variant discrimination}
+Variant--CpG distance acted as a major confound in GENOA benchmark performance, since significant pairs were typically closer together than control pairs. Distance alone separated significant associations from nonsignificant controls with AUROC 0.595 (0.582--0.610), close to fusion's AUROC of 0.600 (0.586--0.615).
+ 
+After matching significant and control pairs by distance, fusion achieved AUROC 0.556 (0.539--0.572), while the $k$-mer ridge model reached 0.5063 (0.4930--0.5191; Fig.~\ref{fig:external}d). This means that fusion retained some predictive information beyond variant--CpG distance and sequence composition to identify associated variants.
+ 
+Retrained CpGenie and DeepCpG models also showed similar performance on external validation. Fusion exceeded DeepCpG by 0.019 AUROC (0.005--0.033) on the same distance-matched GENOA pairs. Its difference from CpGenie was smaller, at 0.005 ($-0.013$--0.021), with no significant advantage. Therefore, more accurate baseline methylation prediction did not always lead to better separation of significant mQTLs from controls.
+ 
 \subsection{Epigenomic context influences predicted variant effects without improving external concordance}
-Although fusion improved single-probe methylation prediction, it performed similarly to the sequence-only model in external variant evaluations. On the same GENOA pairs, fusion-minus-sequence differences were $-0.0010$ ($-0.0078$--0.0051) for signed Spearman correlation, 0.0017 ($-0.0050$--0.0079) for direction agreement, and $-0.0023$ ($-0.0058$--0.0010) for distance-binned AUROC. Since all confidence intervals contained zero, fusion showed no significant improvement over sequence alone in this analysis.
-
-To understand how context impacted variant effect predictions, we separated changes in sequence representation from changes in fusion gates. Even though REF and ALT use the same reference context, their gate weights can differ because they are dependent on sequence as well. After the REF prediction, the REF sequence representation was replaced with the ALT one, while preserving the REF fusion gate weights. We then replaced the sequence gate and finally the context gate with their ALT versions. The fixed fusion regression head produced a prediction at each step. The three prediction changes add up to the full REF-to-ALT effect (Fig.~\ref{fig:context}a).
-
-The three stages reproduced the full predicted effect within $3.2 \times10^{-7}$ across 143,388 pairs. The variance of the combined gate contributions was 18.7\% of total predicted effect variance in GENOA and 19.5\% in eGTEx. Changes in the sequence gate accounted for more variance than the context gate, whose variance was approximately 6\% of the total. Note that the components are correlated, so these variance percentages do not add up to 100\%. The breakdown depends on the order of changes and does not measure the separate biological effects of sequence and context.
-
-Although gate changes affected predictions, they added little agreement with measured variant effects. In this particular analysis, we used a broader set of scored pairs than the significant mQTLs used in the earlier signed validation. Across GENOA, the predicted change from introducing the variant in sequence while keeping gates fixed had a signed correlation of 0.0699 with measured effects, compared with 0.0707 for full fusion. After controlling for the sequence component, the combined gate contribution had small partial correlations of 0.0152 (0.0066--0.0247) in GENOA and 0.0091 (0.0017--0.0160) in eGTEx. The model also tended to give a larger proportion of gate weight to sequence at probes with higher predicted methylation (Fig.~\ref{fig:context}b). These results show how context can change predicted variant effects without clearly improving their accuracy on external validation data.
-
-We also tested how predictions changed when reference context was shuffled between probes or replaced with feature medians. On held-out eGTEx breast pairs, context shuffling changed baseline methylation predictions more than variant effects, with normalized changes of 0.5260 and 0.2266 (Fig.~\ref{fig:context}c). Median replacement showed the same pattern, at 0.3530 and 0.1860 (Supplementary Table~S3). Baseline predictions were more strongly correlated with their original values than variant effects after median replacement (Supplementary Table~S3).  Additional analyses of prediction disagreement and DNA motifs are reported in the Supplements (Figs.~S4 and~S5).
-
-\begin{figure*}[t]
+Although fusion improved single-probe methylation prediction, it performed similarly to the sequence-only model in external variant evaluations. On the same GENOA pairs, fusion-minus-sequence differences were $-0.0010$ ($-0.0078$--0.0051) for signed Spearman correlation, 0.0017 ($-0.0050$--0.0079) for direction agreement, and $-0.0023$ ($-0.0058$--0.0010) for distance-binned AUROC.
+ 
+To understand how context impacted variant effect predictions, we separated changes in sequence representation from changes in the sequence and context fusion gates. Even though REF and ALT use the same reference context, their gate weights can differ because they are dependent on sequence as well. The three prediction changes add up to the full REF-to-ALT effect (Fig.~\ref{fig:context}a).
+ 
+\begin{figure}[!tbp]
 \centering
-\IfFileExists{\figcontext.pdf}{\includegraphics[width=\textwidth]{\figcontext.pdf}}{\figureplan{context mechanism}{a Paired model differences\quad b Counterfactual paths\\c Variance and partial correlation\quad d Context perturbation}}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{\figcontext}
 \caption{\textbf{Context and gate changes affect predicted methylation effects.}
 \textbf{a}, The sequence representation, sequence gate and context gate are changed from REF to ALT one at a time. The three prediction changes add up to the full variant effect.
 \textbf{b}, Sequence gate share versus predicted reference methylation for 76,893 eGTEx pairs. The orange curve represents median gate shares.
 \textbf{c}, Predictions with original versus shuffled context for methylation levels (left) and variant effects (right). Both use the $M$ scale, and dashed lines show $y=x$.}
+\par\medskip{\footnotesize\noindent Alt text: Gate decomposition schematic and plots showing that shuffling reference context changes baseline methylation predictions more than predicted variant effects.\par}
 \label{fig:context}
-\end{figure*} 
-
+\end{figure}
+ 
+The three stages reproduced the full predicted effect within $3.2 \times10^{-7}$ across 143,388 pairs. The variance of the combined gate contributions was 18.7\% of total predicted effect variance in GENOA and 19.5\% in eGTEx. Changes in the sequence gate accounted for more variance than the context gate, whose variance was approximately 6\% of the total. Note that the components are correlated, so these variance percentages do not add up to 100\%. The breakdown depends on the order of changes and does not measure the separate biological effects of sequence and context.
+ 
+Although gate changes affected predictions, they added little agreement with measured variant effects. In this particular analysis, we used a broader set of scored pairs than the significant mQTLs used in the earlier signed validation. Across GENOA, the predicted change from introducing the variant in sequence while keeping gates fixed had a signed correlation of 0.0699 with measured effects, compared with 0.0707 for full fusion. After controlling for the sequence component, the combined gate contribution had small partial correlations of 0.0152 (0.0066--0.0247) in GENOA and 0.0091 (0.0017--0.0160) in eGTEx. The model also tended to give a larger proportion of gate weight to sequence at probes with higher predicted methylation (Fig.~\ref{fig:context}b).
+ 
+We also tested how predictions changed when reference context was shuffled between probes or replaced with feature medians. On held-out eGTEx breast pairs, context shuffling changed baseline methylation predictions more than variant effects, with normalized changes of 0.5260 and 0.2266 (Fig.~\ref{fig:context}c). Median replacement showed the same pattern, at 0.3530 and 0.1860 (Supplementary Table~S3). Additional analyses of prediction disagreement and DNA motifs are reported in the Supplements (Figs.~S3--S5).
+ 
 \subsection{SilentMethyl prioritizes variants for targeted experimental follow-up}
-Having shown the consistency of SilentMethyl's ranked responses with external validation datasets, we then used the fusion model as a prioritization engine for 440 unique synonymous variants. Variants were ranked by the absolute predicted beta change using the fusion model at seed 42. 
-
-Here, we use our TCGA dataset's top synonymous variant as an example of how an observed somatic change can be transformed into a biological hypothesis. chr8:g.70148394G$>$A in \textit{NCOA2} is a synonymous GGC$>$GGT substitution on transcript ENST00000452400.7. The variant is 9 bp from probe cg20699548 and located in the Gene Body. The probe cg20699548 is in an OpenSea CpG and is in the 4th quartile for ATAC-seq and 3rd quartile for H3K27ac signal compared to train data. Here, our fusion model predicted a large hypomethylating shift of $\Delta\widehat\beta=-0.1539$ (Fig.~\ref{fig:candidates}a). This variant also removes a nearby CpG, but leaves the target CpG intact.
-
-The \textit{NCOA2} candidate also had an extreme $|\Delta\widehat\beta|$ when compared with a group of similar synonymous variants. Its absolute predicted response exceeded those of all 66 variants selected for the matched-background comparison, all of which also destroy a non-target CpG (Fig.~\ref{fig:candidates}b). This example shows how SilentMethyl can prioritize single-nucleotide variants against background mutations using predicted methylation differences.
-
-Prioritized variants and associated genes can be investigated further to develop testable hypotheses. \textit{NCOA2} encodes a nuclear receptor coactivator, and previous work reported increased expression of the gene in some breast tumors and reduced breast cancer growth after NCOA2 depletion \cite{cai2019ncoa2}. Previous literature does not directly support a causal effect between chr8:g.70148394G$>$A and increased NCOA2 activation, but our model predicts substantial demethylation at cg20699548 due to this variant. This supports the hypothesis that chr8:g.70148394G$>$A may alter regulation in \textit{NCOA2} due to the demethylation of cg20699548. Future experiments could measure the causal methylation change due to this variant and assess how it affects \textit{NCOA2} expression and breast cancer behavior.
-
-While SilentMethyl's prioritization engine focused on somatic synonymous variants, our framework extends to any kind of single nucleotide variant. This can simply be done by modifying any base pair in the mutated sequence from the wild type sequence while context remains fixed, regardless if the change is synonymous or not. Then, WT-MUT model differences can be calculated and ranked. As an example, we evaluated a group of studied nonsynonymous SNVs in breast cancer-related genes. The two highest-ranked variants were both located in \textit{STK11}, a gene known to be associated with hereditary breast cancer risk in Peutz--Jeghers syndrome \cite{lipsa2019stk11}.
-
-The highest predicted variant, rs2145420809, produced a predicted shift of $\Delta\widehat\beta = 0.0890$ at probe cg16601904, being immediately adjacent to its probe. This mutation converted an encoded asparagine into a serine and is in the gene body. Its corresponding CpG, cg16601904, is located at a CpG shelf and is in the 1st quartile of ATAC-seq and 3rd quartile for H3K27ac signal. The next highest predicted mutation was rs148928808, which had a change of $\Delta\widehat\beta = -0.0520$ at probe cg08681293, despite being 205 bp downstream of the CpG. This mutation converted a tyrosine into a stop codon, removes another non-target CpG, and is in the gene body as well. Its corresponding CpG, cg08681293, is a CpG shore and in the 3rd quartile of ATAC-seq and 3rd quartile of H3K27ac signal. Both variants are on transcript NM\_000455.5 (Fig.~\ref{fig:candidates}c). Unlike the seed-42 \textit{NCOA2} output, both \textit{STK11} values are predicted means over seeds 42--44.
-
-While biological assessment of rs2145420809 is still uncertain, rs148928808 is a known pathogenic variant associated with hereditary cancer-predisposing syndrome and Peutz-Jeghers syndrome. However, SilentMethyl's difference estimates indicate large methylation shifts at both probes due to their variants. This analysis shows how SilentMethyl can evaluate clinical variants and generate hypotheses that prioritize variants on the basis of predicted WT--MUT methylation differences. Both target probes are contained within a training split, so they are primarily made to demonstrate how the model can select non-synonymous variants within a learned background, not to provide independent validation. The established consequences of a truncating variant do not prove that its predicted methylation response occurs experimentally.
-
-This was tested more broadly using GWAS Catalog annotations. On associated pairs, labeled and unlabeled variants were matched by distance and allele frequency. The GWAS fraction among the top 5\% of predicted effects was 0.510 (0.271--0.679) in eGTEx and 0.561 (0.402--0.728) in GENOA, without a clear difference over matched null (Fig.~\ref{fig:candidates}d). Variants with larger predicted methylation effect magnitude were not clearly more likely to have GWAS annotations after matching.
-
-\begin{figure*}[t]
+We then used the fusion model as a prioritization engine for 440 unique synonymous variants. The top-ranked variant, chr8:g.70148394G$>$A in \textit{NCOA2}, is a synonymous GGC$>$GGT substitution on transcript ENST00000452400.7. The variant is 9 bp from probe cg20699548 and located in the Gene Body. Here, our fusion model predicted a large hypomethylating shift of $\Delta\widehat\beta=-0.1539$ (Fig.~\ref{fig:candidates}a). This variant also removes a nearby CpG, but leaves the target CpG intact.
+ 
+The \textit{NCOA2} candidate also had an extreme $|\Delta\widehat\beta|$ when compared with a group of similar synonymous variants. Its absolute predicted response exceeded those of all 66 variants selected for the matched-background comparison, all of which also destroy a non-target CpG (Fig.~\ref{fig:candidates}b).
+ 
+\begin{figure}[!tbp]
 \centering
-\IfFileExists{\figcandidates.pdf}{\includegraphics[width=\textwidth]{\figcandidates.pdf}}{\figureplan{variant prioritization}{a NCOA2 locus\quad b Matched background\\c STK11 examples\quad d GWAS enrichment control}}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{\figcandidates}
 \caption{\textbf{Predicted methylation effects help prioritize variants for testing.}
 \textbf{a}, The \textit{NCOA2} candidate and held-out probe cg20699548.
 \textbf{b}, The candidate's absolute predicted change is greater than those of all 66 matched synonymous variants. Predictions used fusion at seed 42.
 \textbf{c}, Example of two \textit{STK11} nonsynonymous variants. Both are located in training chromosomes. 
 \textbf{d}, Proportion of GWAS listed variants among the top 5\% of absolute predicted effects after distance and allele-frequency matching. Error bars show 95\% confidence intervals from resampling 1-Mb blocks.
 }
+\par\medskip{\footnotesize\noindent Alt text: NCOA2 and STK11 candidate variants with their predicted methylation changes, and plots showing that the NCOA2 variant ranks above all matched variants and that top predictions are not enriched for genome-wide association variants.\par}
 \label{fig:candidates}
-\end{figure*}
-
+\end{figure}
+ 
+\textit{NCOA2} encodes a nuclear receptor coactivator, and previous work reported increased expression of the gene in some breast tumors and reduced breast cancer growth after NCOA2 depletion \cite{cai2019ncoa2}. Previous literature does not directly support a causal effect between chr8:g.70148394G$>$A and increased NCOA2 activation, but our model predicts substantial demethylation at cg20699548 due to this variant, suggesting that it may alter regulation in \textit{NCOA2}. Future experiments could measure the causal methylation change due to this variant and assess how it affects \textit{NCOA2} expression and breast cancer behavior.
+ 
+While SilentMethyl's prioritization engine focused on somatic synonymous variants, our framework extends to any kind of single nucleotide variant. As an example, we evaluated a group of studied nonsynonymous SNVs in breast cancer-related genes. The two highest-ranked variants were both located in \textit{STK11}, a gene known to be associated with hereditary breast cancer risk in Peutz--Jeghers syndrome \cite{lipsa2019stk11}.
+ 
+The highest predicted variant, rs2145420809, produced a predicted shift of $\Delta\widehat\beta = 0.0890$ at probe cg16601904, being immediately adjacent to its probe. This mutation converted an encoded asparagine into a serine. The next highest predicted mutation was rs148928808, which had a change of $\Delta\widehat\beta = -0.0520$ at probe cg08681293, despite being 205 bp downstream of the CpG. This mutation converted a tyrosine into a stop codon and removes another non-target CpG. Both variants are in the gene body on transcript NM\_000455.5 (Fig.~\ref{fig:candidates}c). Unlike the seed-42 \textit{NCOA2} output, both \textit{STK11} values are predicted means over seeds 42--44.
+ 
+While biological assessment of rs2145420809 is still uncertain, rs148928808 is a known pathogenic variant associated with hereditary cancer-predisposing syndrome and Peutz-Jeghers syndrome. Both target probes are contained within a training split, so they are primarily made to demonstrate how the model can select non-synonymous variants within a learned background, not to provide independent validation.
+ 
+Variant prioritization was tested more broadly using GWAS Catalog annotations. The GWAS fraction among the top 5\% of predicted effects was 0.510 (0.271--0.679) in eGTEx and 0.561 (0.402--0.728) in GENOA, without a clear difference over matched null (Fig.~\ref{fig:candidates}d).
+ 
+\FloatBarrier
 \section{Discussion}
-SilentMethyl establishes a unified framework for two complementary tasks: predicting baseline CpG methylation and estimating how that methylation state responds to single-nucleotide variants. Across held-out chromosomes, the fusion model consistently predicted methylation more accurately than sequence alone, context alone, and retrained published models. In addition, fusion improvement over sequence alone was observed across multiple held-out chromosome splits. However, fusion did not clearly improve variant-effect prediction over sequence alone. This shows why baseline methylation estimates and variant effect prediction need to be evaluated separately.  
-
+SilentMethyl establishes a unified framework for two complementary tasks: predicting baseline CpG methylation and estimating how that methylation state responds to single-nucleotide variants. Across held-out chromosomes, the fusion model consistently predicted methylation more accurately than sequence alone, context alone, and retrained published models. However, fusion did not clearly improve variant-effect prediction over sequence alone. This shows why baseline methylation estimates and variant effect prediction need to be evaluated separately. 
+ 
 The contribution of epigenomic context in baseline prediction varied across regulatory environments. Larger improvements found at high ATAC and H3K27ac signal suggest that reference context is especially helpful in active regulatory regions \cite{jones2012functions,schubeler2015function,encode2012integrated}. Cross-tissue predictions were less accurate at CpGs whose methylation varied more across tissues. This identifies high tissue-variance CpGs as places where tissue-specific data or better target-matched epigenomic data could help. 
-
-In SilentMethyl, variant-response predictions can also be evaluated independently of baseline methylation performance. External mQTL and ASM data showed modest concordance with predicted directions and rankings. These external validation tests show that the model captures some allele-associated methylation differences. However, the accuracy of predicted effect magnitudes and causal methylation changes are not directly established. These results support variant ranking based on predicted difference magnitude for future investigation. 
-
-Accounting for variant--CpG distance was important when evaluating variant effect predictions. When used to separate significant mQTLs from controls in GENOA, distance alone performed almost as well as the fusion model. After matching variant--CpG pairs by distance, the model's discrimination decreased but was still modestly above random chance. This suggests that the model predictions contained learned information beyond distance alone, and distance differences between significant mQTLs and controls contributed to the original performance. 
-
-The gate and context perturbation analyses explain the different roles reference context has in baseline prediction and variant effects. Although both alleles use the same reference context, fusion gates can change due to sequence differences. However, these gate changes had little agreement with measured effects. Shuffling or replacing reference context changed both single-probe methylation predictions and variant effect estimates. Overall, these tests demonstrate the role context has on direct model outputs, but do not show that context improves variant-effect prediction accuracy.    
-
-The \textit{NCOA2} analysis demonstrates how these predictions can be translated into a specific biological hypothesis. This hypothesis could be tested by introducing the \textit{NCOA2} variant and measuring methylation at cg20699548. The \textit{STK11} analysis further expands the scope of the framework beyond synonymous variants. The pathogenic stop-gain variant has an established coding consequence, but its predicted methylation effect is still a separate hypothesis. However, neither case has been experimentally verified. The \textit{STK11} examples also use training probes.
-
-Several limitations define the current scope of these findings. Methylation targets were taken from cohort medians of 97 TCGA solid-tissue-normal breast samples collected adjacent to tumors and may therefore retain field effects or cell-composition heterogeneity \cite{tcga2012breast,teschendorff2016field}. The epigenomic context was derived from reference tracks from primary breast epithelium rather than individual samples, and HM450 measurements cover only a subset of genomic CpGs. The additional chromosome splits do not replace validation in independent breast cohorts. In addition, external mQTL benchmarks only test germline variants and do not directly validate somatic candidates. Predictions also only consider the local input window, and the current synonymous candidate rankings still need to be checked across training seeds.  Future work should focus on independent tissue-matched validation, more probe coverage, and direct experimental testing of high priority variants to establish their methylation effects and impacts on gene regulation.
-
+ 
+External mQTL and ASM data showed modest concordance with predicted directions and rankings. However, the accuracy of predicted effect magnitudes and causal methylation changes are not directly established. These results support variant ranking based on predicted difference magnitude for future investigation. 
+ 
+When used to separate significant mQTLs from controls in GENOA, distance alone performed almost as well as the fusion model. After matching variant--CpG pairs by distance, the model's discrimination decreased but was still modestly above random chance. It is therefore recommended that distance be accounted for when ranking predicted variant effects. 
+ 
+The gate and context perturbation analyses explain the different roles reference context has in baseline prediction and variant effects. Overall, these tests demonstrate the role context has on direct model outputs, but do not show that context improves variant-effect prediction accuracy.    
+ 
+The \textit{NCOA2} analysis demonstrates how these predictions can be translated into a specific biological hypothesis. The pathogenic stop-gain variant has an established coding consequence, but its predicted methylation effect is still a separate hypothesis. However, neither case has been experimentally verified.
+ 
+Several limitations define the current scope of these findings. Methylation targets were taken from cohort medians of 97 TCGA solid-tissue-normal breast samples collected adjacent to tumors and may therefore retain field effects or cell-composition heterogeneity \cite{tcga2012breast,teschendorff2016field}. The epigenomic context was derived from reference tracks from primary breast epithelium rather than individual samples, and HM450 measurements cover only a subset of genomic CpGs. The additional chromosome splits do not replace validation in independent breast cohorts. In addition, external mQTL benchmarks only test germline variants and do not directly validate somatic candidates. Predictions also only consider the local input window, and the current synonymous candidate rankings still need to be checked across training seeds.  Future work should focus on independent tissue-matched validation, more probe coverage, and direct experimental testing of high priority variants.
+ 
 Overall, SilentMethyl provides a framework for prioritizing variants with possible local methylation effects, while the magnitude of these effects and their impact on gene regulation still need experimental validation.
-
+ 
 \section*{Conflicts of interest}
 The authors declare no conflicts of interest. 
-
+ 
 \section*{Data and code availability}
-Code, run instructions, and Supplementary Data are available at \url{https://github.com/ilikecheezits/SilentMethyl}. The repository contains data behind each figure panel, analysis summaries and file checksums. The 440 ranked TCGA BRCA variants, positive and matched mQTL analyses, model predictions over seeds, and context splits can be reproduced through the reproducibility guide. Primary sources are the GDC, eGTEx, GENOA, ENCODE, GENCODE, UCSC, and the HM450 annotation resource \cite{grossman2016gdc,oliva2023mqtl,shang2023genoa,encode2012integrated,frankish2021gencode,kent2002ucsc,zhou2017infinium}.
-Details on data sources and file checksums are provided in the repository's reproduction guide.
-
-\IfFileExists{references.bib}{%
-  {\small
-  \setlength{\bibsep}{1pt plus 0.2ex}
-  \bibliographystyle{unsrtnat}
-  \bibliography{references}}
-}{%
-  {\small\noindent\textit{\texttt{references.bib} was not available when this
-  draft was built, so citation keys are shown in place of formatted references.
-  Building alongside the project bibliography restores the full list. Verify all entries against the project bibliography before submission.}\par\medskip}
-  {\small
-  \begin{thebibliography}{99}
-\setlength{\itemsep}{2pt}
-\bibitem{jones2012functions} \texttt{jones2012functions}
-\bibitem{schubeler2015function} \texttt{schubeler2015function}
-\bibitem{angermueller2017deepcpg} \texttt{angermueller2017deepcpg}
-\bibitem{zhou2015predicting} \texttt{zhou2015predicting}
-\bibitem{avsec2021effective} \texttt{avsec2021effective}
-\bibitem{zeng2017cpgenie} \texttt{zeng2017cpgenie}
-\bibitem{zhou2022interact} \texttt{zhou2022interact}
-\bibitem{li2026deepmethylation} \texttt{li2026deepmethylation}
-\bibitem{liu2025methven} \texttt{liu2025methven}
-\bibitem{jin2026melody} \texttt{jin2026melody} --- Jin, Wang, Qiao \emph{et al.},
-  ``Decoding the sequence determinants of locus-specific DNA methylation across
-  human tissues,'' \emph{Nat. Commun.} (2026), doi:10.1038/s41467-026-76744-5.
-\bibitem{mallet2021rc} \texttt{mallet2021rc}
-\bibitem{sauna2011understanding} \texttt{sauna2011understanding}
-\bibitem{stergachis2013exonic} \texttt{stergachis2013exonic}
-\bibitem{alvarez2025mlh1} \texttt{alvarez2025mlh1}
-\bibitem{blackburn2016tp53} \texttt{blackburn2016tp53}
-\bibitem{jankowska2022adamts13} \texttt{jankowska2022adamts13}
-\bibitem{cai2019ncoa2} \texttt{cai2019ncoa2}
-\bibitem{lipsa2019stk11} \texttt{lipsa2019stk11}
-\bibitem{encode2012integrated} \texttt{encode2012integrated}
-\bibitem{tcga2012breast} \texttt{tcga2012breast}
-\bibitem{teschendorff2016field} \texttt{teschendorff2016field}
-\bibitem{grossman2016gdc} \texttt{grossman2016gdc}
-\bibitem{du2010betamvalue} \texttt{du2010betamvalue}
-\bibitem{zhou2017infinium} \texttt{zhou2017infinium}
-\bibitem{chen2013crossreactive} \texttt{chen2013crossreactive}
-\bibitem{zhou2024dnabert2} \texttt{zhou2024dnabert2}
-\bibitem{frankish2021gencode} \texttt{frankish2021gencode}
-\bibitem{shang2023genoa} \texttt{shang2023genoa}
-\bibitem{oliva2023mqtl} \texttt{oliva2023mqtl}
-\bibitem{kent2002ucsc} \texttt{kent2002ucsc}
-\bibitem{camillo2024cpgpt} \texttt{camillo2024cpgpt}
-\bibitem{pollard2010phylop} \texttt{pollard2010phylop}
-\bibitem{loshchilov2019adamw} \texttt{loshchilov2019adamw}
-\bibitem{rosenski2025asm} \texttt{rosenski2025asm}
-\bibitem{do2020asm} \texttt{do2020asm}
-\bibitem{rauluseviciute2024jaspar} \texttt{rauluseviciute2024jaspar}
-\bibitem{cerezo2025gwas} \texttt{cerezo2025gwas}
-\end{thebibliography}}
+Code, run instructions, and Supplementary Data are available at \url{https://github.com/ilikecheezits/SilentMethyl}. The repository contains figure source data, analysis summaries and file checksums. The 440 ranked TCGA BRCA variants, positive and matched mQTL analyses, model predictions over seeds, and context splits can be reproduced by following the repository's reproduction guide. Primary sources are the GDC, eGTEx, GENOA, ENCODE, GENCODE, UCSC, and the HM450 annotation resource \cite{grossman2016gdc,oliva2023mqtl,shang2023genoa,encode2012integrated,frankish2021gencode,kent2002ucsc,zhou2017infinium}. Details on these data sources are provided in the reproduction guide.
+ 
+\section*{Biographical note}
+SZ, SP and GA are in the Division of General Internal Medicine and Primary Care at Brigham and Women's Hospital and Harvard Medical School, where they develop machine learning methods for computational genomics.
+ 
+{\small
+\setlength{\bibsep}{1pt plus 0.2ex}
+% Reference list built from references.bib with unsrtnat, inlined so no .bib or .bbl file is needed.
+\begin{thebibliography}{31}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+ 
+\bibitem[Jones(2012)]{jones2012functions}
+Peter~A. Jones.
+\newblock Functions of {DNA} methylation: islands, start sites, gene bodies and
+  beyond.
+\newblock \emph{Nature Reviews Genetics}, 13\penalty0 (7):\penalty0 484--492,
+  2012.
+\newblock \doi{10.1038/nrg3230}.
+ 
+\bibitem[Sch{\"u}beler(2015)]{schubeler2015function}
+Dirk Sch{\"u}beler.
+\newblock Function and information content of {DNA} methylation.
+\newblock \emph{Nature}, 517\penalty0 (7534):\penalty0 321--326, 2015.
+\newblock \doi{10.1038/nature14192}.
+ 
+\bibitem[Angermueller et~al.(2017)Angermueller, Lee, Reik, and
+  Stegle]{angermueller2017deepcpg}
+Christof Angermueller, Heather~J. Lee, Wolf Reik, and Oliver Stegle.
+\newblock {DeepCpG}: accurate prediction of single-cell {DNA} methylation
+  states using deep learning.
+\newblock \emph{Genome Biology}, 18\penalty0 (1):\penalty0 67, 2017.
+\newblock \doi{10.1186/s13059-017-1189-z}.
+ 
+\bibitem[Zhou and Troyanskaya(2015)]{zhou2015predicting}
+Jian Zhou and Olga~G. Troyanskaya.
+\newblock Predicting effects of noncoding variants with deep learning--based
+  sequence model.
+\newblock \emph{Nature Methods}, 12\penalty0 (10):\penalty0 931--934, 2015.
+\newblock \doi{10.1038/nmeth.3547}.
+ 
+\bibitem[Avsec et~al.(2021)Avsec, Agarwal, Visentin, Ledsam, Grabska-Barwinska,
+  Taylor, Assael, Jumper, Kohli, and Kelley]{avsec2021effective}
+{\v{Z}}iga Avsec, Vikram Agarwal, Daniel Visentin, Joseph~R. Ledsam, Agnieszka
+  Grabska-Barwinska, Kyle~R. Taylor, Yannis Assael, John Jumper, Pushmeet
+  Kohli, and David~R. Kelley.
+\newblock Effective gene expression prediction from sequence by integrating
+  long-range interactions.
+\newblock \emph{Nature Methods}, 18\penalty0 (10):\penalty0 1196--1203, 2021.
+\newblock \doi{10.1038/s41592-021-01252-x}.
+ 
+\bibitem[de~Lima~Camillo et~al.(2026)de~Lima~Camillo, Sehgal, Armstrong,
+  Melnikas, Miller, Ding, Ferruci, Lasky-Su, Higgins-Chen, Horvath, and
+  Wang]{camillo2024cpgpt}
+Lucas~Paulo de~Lima~Camillo, Raghav Sehgal, Jenel Armstrong, Max Melnikas,
+  Henry~E. Miller, Jun Ding, Luigi Ferruci, Jessica~A. Lasky-Su, Albert~T.
+  Higgins-Chen, Steve Horvath, and Bo~Wang.
+\newblock {CpGPT}: a {Foundation} {Model} for {DNA} {Methylation}.
+\newblock \emph{bioRxiv}, 2026.
+\newblock \doi{10.1101/2024.10.24.619766}.
+\newblock URL
+  \url{https://www.biorxiv.org/content/early/2026/08/12/2024.10.24.619766}.
+ 
+\bibitem[Zeng and Gifford(2017)]{zeng2017cpgenie}
+Haoyang Zeng and David~K. Gifford.
+\newblock Predicting the impact of non-coding variants on {DNA} methylation.
+\newblock \emph{Nucleic Acids Research}, 45\penalty0 (11):\penalty0 e99, 2017.
+\newblock \doi{10.1093/nar/gkx177}.
+ 
+\bibitem[Zhou et~al.(2022)Zhou, Chen, Braun, Perzel~Mandell, Jaffe, Tan, Hyde,
+  Kleinman, Potash, Shinozaki, Weinberger, and Han]{zhou2022interact}
+Jiyun Zhou, Qiang Chen, Patricia~R. Braun, Kira~A. Perzel~Mandell, Andrew~E.
+  Jaffe, Hao~Yang Tan, Thomas~M. Hyde, Joel~E. Kleinman, James~B. Potash, Gen
+  Shinozaki, Daniel~R. Weinberger, and Shizhong Han.
+\newblock Deep learning predicts {DNA} methylation regulatory variants in the
+  human brain and elucidates the genetics of psychiatric disorders.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 119\penalty0
+  (34):\penalty0 e2206069119, 2022.
+\newblock \doi{10.1073/pnas.2206069119}.
+ 
+\bibitem[Li et~al.(2026)Li, Yu, Cheng, and Wang]{li2026deepmethylation}
+Wenran Li, Shijia Yu, Yingyu Cheng, and Sijia Wang.
+\newblock {DeepMethylation}: {A} deep learning framework for tissue-specific
+  {DNA} methylation prediction and functional variant annotation.
+\newblock \emph{PLOS Computational Biology}, 22\penalty0 (7):\penalty0
+  e1014476, 2026.
+\newblock \doi{10.1371/journal.pcbi.1014476}.
+ 
+\bibitem[Liu et~al.(2025)Liu, Gu, Bao, and Lin]{liu2025methven}
+Zhe Liu, An~Gu, Yihang Bao, and Guan~Ning Lin.
+\newblock Epigenetic {Impacts} of {Non-Coding} {Mutations} {Deciphered}
+  {Through} {Pre-Trained} {DNA} {Language} {Model} at {Single-Cell}
+  {Resolution}.
+\newblock \emph{Advanced Science}, 12\penalty0 (11):\penalty0 2413571, 2025.
+\newblock \doi{10.1002/advs.202413571}.
+ 
+\bibitem[Jin et~al.(2026)Jin, Wang, Qiao, Gao, Liu, Chen, Zou, Wu, Su, and
+  Wei]{jin2026melody}
+Junru Jin, Ding Wang, Jianbo Qiao, Wenjia Gao, Yuhang Liu, Siqi Chen, Quan Zou,
+  Shu Wu, Ran Su, and Leyi Wei.
+\newblock Decoding the sequence determinants of locus-specific {DNA}
+  methylation across human tissues.
+\newblock \emph{Nature Communications}, 17\penalty0 (1):\penalty0 9841, 2026.
+\newblock \doi{10.1038/s41467-026-76744-5}.
+\newblock URL \url{https://doi.org/10.1038/s41467-026-76744-5}.
+ 
+\bibitem[{The Cancer Genome Atlas Network}(2012)]{tcga2012breast}
+{The Cancer Genome Atlas Network}.
+\newblock Comprehensive molecular portraits of human breast tumours.
+\newblock \emph{Nature}, 490\penalty0 (7418):\penalty0 61--70, 2012.
+\newblock \doi{10.1038/nature11412}.
+ 
+\bibitem[Grossman et~al.(2016)Grossman, Heath, Ferretti, Varmus, Lowy, Kibbe,
+  and Staudt]{grossman2016gdc}
+Robert~L. Grossman, Allison~P. Heath, Vincent Ferretti, Harold~E. Varmus,
+  Douglas~R. Lowy, Warren~A. Kibbe, and Louis~M. Staudt.
+\newblock Toward a shared vision for cancer genomic data.
+\newblock \emph{New England Journal of Medicine}, 375\penalty0 (12):\penalty0
+  1109--1112, 2016.
+\newblock \doi{10.1056/NEJMp1607591}.
+ 
+\bibitem[Du et~al.(2010)Du, Zhang, Huang, Jafari, Kibbe, Hou, and
+  Lin]{du2010betamvalue}
+Pan Du, Xiao Zhang, Chiang-Ching Huang, Nadereh Jafari, Warren~A. Kibbe, Lifang
+  Hou, and Simon~M. Lin.
+\newblock Comparison of beta-value and m-value methods for quantifying
+  methylation levels by microarray analysis.
+\newblock \emph{BMC Bioinformatics}, 11:\penalty0 587, 2010.
+\newblock \doi{10.1186/1471-2105-11-587}.
+ 
+\bibitem[Zhou et~al.(2017)Zhou, Laird, and Shen]{zhou2017infinium}
+Wanding Zhou, Peter~W. Laird, and Hui Shen.
+\newblock Comprehensive characterization, annotation and innovative use of
+  {Infinium} {DNA} methylation {BeadChip} probes.
+\newblock \emph{Nucleic Acids Research}, 45\penalty0 (4):\penalty0 e22, 2017.
+\newblock \doi{10.1093/nar/gkw967}.
+ 
+\bibitem[Chen et~al.(2013)Chen, Lemire, Choufani, Butcher, Grafodatskaya,
+  Zanke, Gallinger, Hudson, and Weksberg]{chen2013crossreactive}
+Yi-an Chen, Mathieu Lemire, Sanaa Choufani, Darci~T. Butcher, Daria
+  Grafodatskaya, Brent~W. Zanke, Steven Gallinger, Thomas~J. Hudson, and
+  Rosanna Weksberg.
+\newblock Discovery of cross-reactive probes and polymorphic {CpGs} in the
+  {Illumina Infinium HumanMethylation450} microarray.
+\newblock \emph{Epigenetics}, 8\penalty0 (2):\penalty0 203--209, 2013.
+\newblock \doi{10.4161/epi.23470}.
+ 
+\bibitem[Pollard et~al.(2010)Pollard, Hubisz, Rosenbloom, and
+  Siepel]{pollard2010phylop}
+Katherine~S. Pollard, Melissa~J. Hubisz, Kate~R. Rosenbloom, and Adam Siepel.
+\newblock Detection of nonneutral substitution rates on mammalian phylogenies.
+\newblock \emph{Genome Research}, 20\penalty0 (1):\penalty0 110--121, 2010.
+\newblock \doi{10.1101/gr.097857.109}.
+ 
+\bibitem[Zhou et~al.(2024)Zhou, Ji, Li, Dutta, Davuluri, and
+  Liu]{zhou2024dnabert2}
+Zhihan Zhou, Yanrong Ji, Weijian Li, Pratik Dutta, Ramana Davuluri, and Han
+  Liu.
+\newblock {DNABERT-2}: {Efficient} {Foundation} {Model} and {Benchmark} for
+  {Multi-Species} {Genome}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2306.15006}.
+ 
+\bibitem[Loshchilov and Hutter(2019)]{loshchilov2019adamw}
+Ilya Loshchilov and Frank Hutter.
+\newblock Decoupled {Weight} {Decay} {Regularization}.
+\newblock \emph{arXiv preprint arXiv:1711.05101}, 2019.
+\newblock \doi{10.48550/arXiv.1711.05101}.
+\newblock URL \url{https://arxiv.org/abs/1711.05101}.
+ 
+\bibitem[Frankish et~al.(2021)Frankish, Diekhans, Jungreis, Lagarde, Loveland,
+  Mudge, Sisu, Wright, Armstrong, Barnes, Berry, Bignell, Boix, Carbonell~Sala,
+  Cunningham, Di~Domenico, Donaldson, Fiddes, García~Girón, Gonzalez, Grego,
+  Hardy, Hourlier, Howe, Hunt, Izuogu, Johnson, Martin, Martínez, Mohanan,
+  Muir, Navarro, Parker, Pei, Pozo, Riera, Ruffier, Schmitt, Stapleton, Suner,
+  Sycheva, Uszczynska-Ratajczak, Wolf, Xu, Yang, Yates, Zerbino, Zhang,
+  Choudhary, Gerstein, Guigó, Hubbard, Kellis, Paten, Tress, and
+  Flicek]{frankish2021gencode}
+Adam Frankish, Mark Diekhans, Irwin Jungreis, Julien Lagarde, Jane~E Loveland,
+  Jonathan~M Mudge, Cristina Sisu, James~C Wright, Joel Armstrong, If~Barnes,
+  Andrew Berry, Alexandra Bignell, Carles Boix, Silvia Carbonell~Sala, Fiona
+  Cunningham, Tomás Di~Domenico, Sarah Donaldson, Ian~T Fiddes, Carlos
+  García~Girón, Jose~Manuel Gonzalez, Tiago Grego, Matthew Hardy, Thibaut
+  Hourlier, Kevin~L Howe, Toby Hunt, Osagie~G Izuogu, Rory Johnson, Fergal~J
+  Martin, Laura Martínez, Shamika Mohanan, Paul Muir, Fabio C~P Navarro, Anne
+  Parker, Baikang Pei, Fernando Pozo, Ferriol~Calvet Riera, Magali Ruffier,
+  Bianca~M Schmitt, Eloise Stapleton, Marie-Marthe Suner, Irina Sycheva,
+  Barbara Uszczynska-Ratajczak, Maxim~Y Wolf, Jinuri Xu, Yucheng~T Yang, Andrew
+  Yates, Daniel Zerbino, Yan Zhang, Jyoti~S Choudhary, Mark Gerstein, Roderic
+  Guigó, Tim J~P Hubbard, Manolis Kellis, Benedict Paten, Michael~L Tress, and
+  Paul Flicek.
+\newblock {GENCODE 2021}.
+\newblock \emph{Nucleic Acids Research}, 49\penalty0 (D1):\penalty0 D916--D923,
+  2021.
+\newblock \doi{10.1093/nar/gkaa1087}.
+ 
+\bibitem[Shang et~al.(2023)Shang, Zhao, Wang, Li, Choi, Kho, Mosley, Kardia,
+  Smith, and Zhou]{shang2023genoa}
+Lulu Shang, Wei Zhao, Yi~Zhe Wang, Zheng Li, Jerome~J. Choi, Minjung Kho,
+  Thomas~H. Mosley, Sharon L.~R. Kardia, Jennifer~A. Smith, and Xiang Zhou.
+\newblock {meQTL} mapping in the {GENOA} study reveals genetic determinants of
+  {DNA} methylation in {African} {Americans}.
+\newblock \emph{Nature Communications}, 14\penalty0 (1):\penalty0 2711, 2023.
+\newblock \doi{10.1038/s41467-023-37961-4}.
+ 
+\bibitem[Oliva et~al.(2023)Oliva, Demanelis, Lu, Chernoff, Jasmine, Ahsan,
+  Kibriya, Chen, and Pierce]{oliva2023mqtl}
+Meritxell Oliva, Kathryn Demanelis, Yihao Lu, Meytal Chernoff, Farzana Jasmine,
+  Habibul Ahsan, Muhammad~G. Kibriya, Lin~S. Chen, and Brandon~L. Pierce.
+\newblock {DNA} methylation {QTL} mapping across diverse human tissues provides
+  molecular links between genetic variation and complex traits.
+\newblock \emph{Nature Genetics}, 55\penalty0 (1):\penalty0 112--122, 2023.
+\newblock \doi{10.1038/s41588-022-01248-z}.
+ 
+\bibitem[Rosenski et~al.(2025)Rosenski, Peretz, Magenheim, Loyfer, Shemer,
+  Glaser, Dor, and Kaplan]{rosenski2025asm}
+Jonathan Rosenski, Ayelet Peretz, Judith Magenheim, Netanel Loyfer, Ruth
+  Shemer, Benjamin Glaser, Yuval Dor, and Tommy Kaplan.
+\newblock Atlas of imprinted and allele-specific {DNA} methylation in the human
+  body.
+\newblock \emph{Nature Communications}, 16\penalty0 (1):\penalty0 2141, 2025.
+\newblock \doi{10.1038/s41467-025-57433-1}.
+ 
+\bibitem[Do et~al.(2020)Do, Dumont, Salas, Castano, Mujahed, Maldonado, Singh,
+  DaSilva-Arnold, Bhagat, Lehman, Christiano, Madhavan, Nagy, Green, Feinman,
+  Trimble, Illsley, Marder, Honig, Monk, Goy, Chow, Goldlust, Kaptain, Siegel,
+  and Tycko]{do2020asm}
+Catherine Do, Emmanuel L.~P. Dumont, Martha Salas, Angelica Castano, Huthayfa
+  Mujahed, Leonel Maldonado, Arunjot Singh, Sonia~C. DaSilva-Arnold, Govind
+  Bhagat, Soren Lehman, Angela~M. Christiano, Subha Madhavan, Peter~L. Nagy,
+  Peter H.~R. Green, Rena Feinman, Cornelia Trimble, Nicholas~P. Illsley, Karen
+  Marder, Lawrence Honig, Catherine Monk, Andre Goy, Kar Chow, Samuel Goldlust,
+  George Kaptain, David Siegel, and Benjamin Tycko.
+\newblock Allele-specific {DNA} methylation is increased in cancers and its
+  dense mapping in normal plus neoplastic cells increases the yield of
+  disease-associated regulatory {SNPs}.
+\newblock \emph{Genome Biology}, 21\penalty0 (1):\penalty0 153, 2020.
+\newblock \doi{10.1186/s13059-020-02059-3}.
+ 
+\bibitem[Rauluseviciute et~al.(2024)Rauluseviciute, Riudavets-Puig,
+  Blanc-Mathieu, Castro-Mondragon, Ferenc, Kumar, Lemma, Lucas, Ch{\`e}neby,
+  Baranasic, Khan, Fornes, Gundersen, Johansen, Hovig, Lenhard, Sandelin,
+  Wasserman, Parcy, and Mathelier]{rauluseviciute2024jaspar}
+Ieva Rauluseviciute, Rafael Riudavets-Puig, Romain Blanc-Mathieu, Jaime~A.
+  Castro-Mondragon, Katalin Ferenc, Vipin Kumar, Roza~Berhanu Lemma,
+  J{\'e}r{\'e}my Lucas, Jeanne Ch{\`e}neby, Damir Baranasic, Aziz Khan, Oriol
+  Fornes, Sveinung Gundersen, Morten Johansen, Eivind Hovig, Boris Lenhard,
+  Albin Sandelin, Wyeth~W. Wasserman, Fran{\c{c}}ois Parcy, and Anthony
+  Mathelier.
+\newblock {JASPAR} 2024: 20th anniversary of the open-access database of
+  transcription factor binding profiles.
+\newblock \emph{Nucleic Acids Research}, 52\penalty0 (D1):\penalty0 D174--D182,
+  2024.
+\newblock \doi{10.1093/nar/gkad1059}.
+ 
+\bibitem[Cerezo et~al.(2025)Cerezo, Sollis, Ji, Lewis, Abid, Bircan, Hall,
+  Hayhurst, John, Mosaku, Ramachandran, Foreman, Ibrahim, McLaughlin,
+  Pendlington, Stefancsik, Lambert, McMahon, Morales, Keane, Inouye, Parkinson,
+  and Harris]{cerezo2025gwas}
+Maria Cerezo, Elliot Sollis, Yue Ji, Elizabeth Lewis, Ala Abid,
+  Karatu{\u{g}}~Ozan Bircan, Peggy Hall, James Hayhurst, Sajo John, Abayomi
+  Mosaku, Santhi Ramachandran, Amy Foreman, Arwa Ibrahim, James McLaughlin,
+  Zo{\"e} Pendlington, Ray Stefancsik, Samuel~A. Lambert, Aoife McMahon,
+  Joannella Morales, Thomas Keane, Michael Inouye, Helen Parkinson, and
+  Laura~W. Harris.
+\newblock The {NHGRI-EBI} {GWAS} {Catalog}: standards for reusability,
+  sustainability and diversity.
+\newblock \emph{Nucleic Acids Research}, 53\penalty0 (D1):\penalty0
+  D998--D1005, 2025.
+\newblock \doi{10.1093/nar/gkae1070}.
+ 
+\bibitem[Cai et~al.(2019)Cai, Liang, Sun, Chen, Dong, Wu, Gu, and
+  Han]{cai2019ncoa2}
+Mengjiao Cai, Xin Liang, Xiao Sun, Huan Chen, Yiping Dong, Lingzhi Wu, Suxi Gu,
+  and Suxia Han.
+\newblock Nuclear {Receptor} {Coactivator} 2 {Promotes} {Human} {Breast}
+  {Cancer} {Cell} {Growth} by {Positively} {Regulating} the {MAPK/ERK}
+  {Pathway}.
+\newblock \emph{Frontiers in Oncology}, 9:\penalty0 164, 2019.
+\newblock ISSN 2234-943X.
+\newblock \doi{10.3389/fonc.2019.00164}.
+\newblock URL
+  \url{https://www.frontiersin.org/journals/oncology/articles/10.3389/fonc.2019.00164}.
+ 
+\bibitem[Lipsa et~al.(2019)Lipsa, Kowtal, and Sarin]{lipsa2019stk11}
+Anuja Lipsa, Pradnya Kowtal, and Rajiv Sarin.
+\newblock Novel germline {STK11} variants and breast cancer phenotype
+  identified in an {Indian} cohort of {Peutz–Jeghers} syndrome.
+\newblock \emph{Human Molecular Genetics}, 28:\penalty0 1885--1893, 2019.
+\newblock ISSN 0964-6906.
+\newblock \doi{10.1093/hmg/ddz027}.
+\newblock URL \url{https://doi.org/10.1093/hmg/ddz027}.
+ 
+\bibitem[{ENCODE Project Consortium}(2012)]{encode2012integrated}
+{ENCODE Project Consortium}.
+\newblock An integrated encyclopedia of {DNA} elements in the human genome.
+\newblock \emph{Nature}, 489\penalty0 (7414):\penalty0 57--74, 2012.
+\newblock \doi{10.1038/nature11247}.
+ 
+\bibitem[Teschendorff et~al.(2016)Teschendorff, Gao, Jones, Ruebner, Beckmann,
+  Wachter, Fasching, and Widschwendter]{teschendorff2016field}
+Andrew~E. Teschendorff, Yang Gao, Allison Jones, Matthias Ruebner, Matthias~W.
+  Beckmann, David~L. Wachter, Peter~A. Fasching, and Martin Widschwendter.
+\newblock {DNA} methylation outliers in normal breast tissue identify field
+  defects that are enriched in cancer.
+\newblock \emph{Nature Communications}, 7\penalty0 (1):\penalty0 10478, 2016.
+\newblock \doi{10.1038/ncomms10478}.
+ 
+\bibitem[Kent et~al.(2002)Kent, Sugnet, Furey, Roskin, Pringle, Zahler, and
+  Haussler]{kent2002ucsc}
+W.~James Kent, Charles~W. Sugnet, Terrence~S. Furey, Krishna~M. Roskin, Tom~H.
+  Pringle, Alan~M. Zahler, and David Haussler.
+\newblock The human genome browser at {UCSC}.
+\newblock \emph{Genome Research}, 12\penalty0 (6):\penalty0 996--1006, 2002.
+\newblock \doi{10.1101/gr.229102}.
+ 
+\end{thebibliography}
 }
 \end{document}
