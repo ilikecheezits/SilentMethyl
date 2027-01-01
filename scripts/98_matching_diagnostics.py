@@ -471,7 +471,8 @@ def within_pair_permutation(frame: pd.DataFrame, column: str, draws: int,
     magnitude = frame[column].abs().to_numpy(float)
     keep = np.isfinite(magnitude)
     order = np.lexsort((frame["significant"].to_numpy(int)[keep], match[keep]))
-    blocks_sorted = frame["_block"].to_numpy()[keep][order]
+    block_col = "_pair_block" if "_pair_block" in frame else "_block"
+    blocks_sorted = frame[block_col].to_numpy()[keep][order]
     match_sorted = match[keep][order]
     starts = np.flatnonzero(np.r_[True, match_sorted[1:] != match_sorted[:-1]])
     sizes = np.diff(np.r_[starts, match_sorted.size])
@@ -485,7 +486,7 @@ def within_pair_permutation(frame: pd.DataFrame, column: str, draws: int,
     # control was drawn rather than of the clustering being modelled. The
     # significant set is fixed across schemes, so its blocks are the stable and
     # meaningful unit here.
-    pair_blocks = blocks_sorted[usable + 1][valid]
+    pair_blocks = blocks_sorted[usable + 1][valid]   # already pair-level
     if pair_blocks.size != significant.size:      # defensive: keep them aligned
         pair_blocks = np.arange(significant.size)
 
@@ -533,10 +534,14 @@ def within_pair_permutation(frame: pd.DataFrame, column: str, draws: int,
 
 
 def block_interval(frame: pd.DataFrame, statistic, draws: int,
-                   rng: np.random.Generator) -> tuple[float, float, int]:
+                   rng: np.random.Generator,
+                   block_column: str = "_block") -> tuple[float, float, int]:
+    """Block bootstrap. `block_column` must be '_pair_block' for any paired
+    statistic, so that a matched pair is resampled as one unit; '_block' is
+    correct only for row-level statistics such as the pooled AUROC."""
     if frame.empty:
         return float("nan"), float("nan"), 0
-    codes = frame["_block"].to_numpy()
+    codes = frame[block_column].to_numpy()
     order = np.argsort(codes, kind="stable")
     sorted_codes = codes[order]
     boundaries = np.flatnonzero(np.r_[True, sorted_codes[1:] != sorted_codes[:-1]])
@@ -679,9 +684,35 @@ def main() -> int:
                 # (GENOA's fullest scheme shifted 0.588 -> 0.585 between runs).
                 # The matched set must be reproducible for the reported
                 # numbers to be checkable.
-                scheme_seed = stable_seed(args.random_seed, cohort, model, scheme)
+                # Seed per (cohort, scheme) so every model is evaluated on
+                # the SAME matched pairs: none of distance, MAF, substitution
+                # class or island position depends on the model, so letting the
+                # draw order differ by model would make a fusion-versus-
+                # sequence comparison partly a comparison of two different
+                # control sets. Measured effect of the old seeding: identical
+                # controls under distance-only, but only 96.7% shared under the
+                # fullest scheme. The one exception is the scheme that matches
+                # on the model's OWN predicted baseline methylation, which is
+                # model-specific by construction.
+                model_specific = "baseline_beta_predicted" in usable
+                scheme_seed = stable_seed(args.random_seed, cohort, scheme,
+                                          model if model_specific else "shared")
                 matched, info = greedy_match(data, usable, DEFAULT_CALIPERS,
                                              np.random.default_rng(scheme_seed))
+                if not matched.empty:
+                    # A matched pair's two members sit at different CpGs and so
+                    # almost always in different 1-Mb blocks: measured at 98.6%
+                    # of GENOA pairs and 95.7% of eGTEx pairs. Resampling ROWS
+                    # by block therefore draws one member without its partner
+                    # and the pair is lost, which silently shrank and biased the
+                    # within-pair bootstrap. The resampling unit for a paired
+                    # statistic must be the PAIR, so both rows carry the block
+                    # of the significant member and are resampled together.
+                    significant_block = (matched[matched["significant"] == 1]
+                                         .set_index("_match_id")["_block"])
+                    matched["_pair_block"] = (matched["_match_id"]
+                                              .map(significant_block)
+                                              .fillna(matched["_block"]))
                 diagnostics[f"{tag}::{scheme}"] = {**info, "covariates": usable,
                                                   "scheme_seed": int(scheme_seed)}
                 if matched.empty:
@@ -693,8 +724,9 @@ def main() -> int:
                 # Save the matched set so every statistic quoted from it can be
                 # recomputed on exactly these rows.
                 atomic_csv(matched[["Pair_UID", "_match_id", "significant",
-                                    "_block", "probeID", "distance_bp",
-                                    "Predicted_Delta_M", "Predicted_Delta_Beta"]],
+                                    "_block", "_pair_block", "probeID",
+                                    "distance_bp", "Predicted_Delta_M",
+                                    "Predicted_Delta_Beta"]],
                            out_dir / "matched_sets" / f"{tag}__{scheme}.csv")
 
                 for label, column in (("m", "Predicted_Delta_M"),
@@ -713,7 +745,7 @@ def main() -> int:
                     concordance = within_pair_concordance(matched, column)
                     low, high, blocks = block_interval(
                         matched, lambda f, c=column: within_pair_concordance(f, c),
-                        args.bootstrap_draws, rng)
+                        args.bootstrap_draws, rng, block_column="_pair_block")
                     permutation = within_pair_permutation(
                         matched, column, args.permutation_draws, rng)
                     result_rows.append({

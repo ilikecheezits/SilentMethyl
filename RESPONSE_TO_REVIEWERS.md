@@ -222,27 +222,34 @@ removes every |SMD| above 0.1 in GENOA while retaining 3,952 of 4,037
 significant pairs (97.9% common support, no control used more than once. New
 Table S6).
 
-**Discrimination is not removed by the stricter matching.** On the rematched
-set, within-pair discrimination is 0.588 (0.551--0.625) on the β scale and
-0.566 (0.529--0.605) on M, against 0.584 (0.547--0.625) and 0.562
-(0.524--0.604) under distance matching alone; in eGTEx, 0.606 (0.510--0.727)
-on 416 pairs. Matching minor allele frequency did not reduce discrimination
-(GENOA β 0.584 to 0.610), though we note that an increase under adjustment
-cannot by itself exclude confounding.
+**Discrimination is modest but is not removed by the adjustment variables
+tested.** On the rematched set, within-pair discrimination is 0.585
+(0.562--0.609) on the β scale and 0.566 (0.541--0.589) on M; in eGTEx, 0.608
+(0.531--0.705) and 0.584 (0.518--0.680) on 416 pairs. Under the fullest
+matching the intervals exclude 0.5 in both cohorts and on both scales.
+Matching minor allele frequency did not reduce discrimination (GENOA β 0.601
+to 0.611), though an increase under adjustment cannot by itself exclude
+confounding, and we note that under distance matching alone the eGTEx M-scale
+interval does include 0.5.
 
-On significance we have corrected our own approach. Most matched pairs are not
-independent: 66% of significant GENOA pairs share a CpG with another pair and
-28% share a variant. We therefore flip labels once per 1-Mb block and apply the
-flip to every pair in that block, rather than flipping pairs independently,
-which would give an anti-conservative null. Under the clustered null the
-observed value exceeded all 2,000 draws in GENOA. We also note that the
-permutation test and the block bootstrap treat different quantities as random,
-and that in eGTEx the bootstrap interval includes chance; we therefore report
-GENOA as the cohort where discrimination survives stricter matching and do not
-claim conclusive discrimination in eGTEx.
+Two features of the data govern the resampling, and we corrected our own
+handling of both.
 
-Matched sets for every scheme are saved, and the matching is deterministically
-seeded, so each value above can be recomputed on exactly the rows it came from.
+First, most matched pairs are not independent: 66% of significant GENOA pairs
+share a CpG with another pair and 28% share a variant. Significance is
+therefore assessed by flipping labels once per 1-Mb block and applying the flip
+to every pair in that block; flipping pairs independently gives an
+anti-conservative null.
+
+Second, because a matched control is a different CpG, 98.6% of GENOA pairs and
+95.7% of eGTEx pairs span two blocks. Resampling rows by block therefore drew
+one member of a pair without its partner and discarded the pair, which shrank
+and biased the within-pair bootstrap. The bootstrap now resamples matched pairs
+as single units keyed to the block of the significant member.
+
+All models are evaluated on identical matched pairs, the matching is
+deterministically seeded, and every matched set is retained, so each value can
+be recomputed on exactly the rows it came from.
 
 Limitations stated in the manuscript: residual baseline-methylation imbalance
 persists in eGTEx (0.11–0.12); local sequence composition could not be built

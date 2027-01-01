@@ -145,7 +145,7 @@ DeepMethylation (adapted) & \pending{pilot} & \pending{pilot} & \pending{pilot}\
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Covariate balance and discrimination under progressively fuller matching.} Standardized mean differences (SMD) between significant and control variant--CpG pairs, and within-pair discrimination, for the fusion model. Distance matching alone leaves minor allele frequency badly unbalanced; matching it slightly increases discrimination rather than removing it. The fullest scheme removes every $|\mathrm{SMD}|>0.1$ in GENOA. Common support is the fraction of significant pairs retaining an admissible control; no control was used more than once. Significance was assessed by flipping labels once per 1-Mb block and applying the flip to every matched pair in that block, because most pairs share a CpG or variant with another pair and are therefore not independent; flipping pairs independently gives an anti-conservative null. Matched sets are saved so that every value here can be recomputed on exactly these rows. The eGTEx bootstrap intervals include chance, so we do not claim conclusive discrimination in that cohort.}
+\caption{\textbf{Covariate balance and discrimination under progressively fuller matching.} Standardized mean differences (SMD) between significant and control variant--CpG pairs, and within-pair discrimination, for the fusion model. Distance matching alone leaves minor allele frequency badly unbalanced; matching it slightly increases discrimination rather than removing it. The fullest scheme removes every $|\mathrm{SMD}|>0.1$ in GENOA. Common support is the fraction of significant pairs retaining an admissible control; no control was used more than once. Significance was assessed by flipping labels once per 1-Mb block and applying the flip to every matched pair in that block, because most pairs share a CpG or variant with another pair and are therefore not independent; flipping pairs independently gives an anti-conservative null. Because a matched control is a different CpG, 98.6\% of GENOA pairs span two 1-Mb blocks, so the bootstrap resamples matched pairs as single units rather than rows. All models are evaluated on identical matched pairs, and matched sets are saved so every value here can be recomputed on exactly those rows. Under the fullest matching the intervals exclude 0.5 in both cohorts; under distance matching alone the eGTEx M-scale interval does not.}
 \label{tab:s6}
 \footnotesize
 \begin{tabular}{llcccccc}
@@ -155,16 +155,16 @@ DeepMethylation (adapted) & \pending{pilot} & \pending{pilot} & \pending{pilot}\
 Cohort & Matching scheme & MAF & Baseline $\beta$ & Island & $\beta$ scale & M scale & Support\\
 \midrule
 GENOA & before matching        & 0.72 & 0.19 & 0.26 & --- & --- & ---\\
-GENOA & distance               & 0.65 & 0.19 & 0.27 & 0.584 (0.547--0.625) & 0.562 (0.524--0.604) & 1.000\\
-GENOA & \ $+$ MAF              & $<$0.10 & 0.23 & 0.28 & 0.610 (0.571--0.646) & 0.580 (0.542--0.613) & 0.999\\
-GENOA & \ $+$ substitution     & $<$0.10 & 0.22 & 0.28 & 0.600 (0.567--0.640) & 0.574 (0.540--0.611) & 0.999\\
-GENOA & \ $+$ island           & $<$0.10 & $<$0.10 & $<$0.10 & 0.588 (0.551--0.625) & 0.566 (0.529--0.605) & 0.979\\
+GENOA & distance               & 0.65 & 0.19 & 0.27 & 0.601 (0.572--0.626) & 0.575 (0.545--0.598) & 1.000\\
+GENOA & \ $+$ MAF              & $<$0.10 & 0.23 & 0.28 & 0.611 (0.585--0.636) & 0.583 (0.557--0.602) & 0.999\\
+GENOA & \ $+$ substitution     & $<$0.10 & 0.22 & 0.28 & 0.604 (0.577--0.629) & 0.580 (0.557--0.602) & 0.999\\
+GENOA & \ $+$ island           & $<$0.10 & $<$0.10 & $<$0.10 & 0.585 (0.562--0.609) & 0.566 (0.541--0.589) & 0.978\\
 \midrule
 eGTEx & before matching        & 1.14 & 0.20 & $<$0.10 & --- & --- & ---\\
-eGTEx & distance               & 0.99 & 0.53 & 0.15 & 0.656 (0.533--0.851) & 0.600 (0.486--0.854) & 1.000\\
-eGTEx & \ $+$ MAF              & $<$0.10 & 0.16 & $<$0.10 & 0.610 (0.494--0.750) & 0.584 (0.430--0.720) & 1.000\\
-eGTEx & \ $+$ substitution     & $<$0.10 & 0.21 & $<$0.10 & 0.629 (0.511--0.759) & 0.584 (0.450--0.726) & 1.000\\
-eGTEx & \ $+$ island           & $<$0.10 & 0.12 & $<$0.10 & 0.606 (0.510--0.727) & 0.587 (0.486--0.710) & 0.995\\
+eGTEx & distance               & 0.99 & 0.53 & 0.15 & 0.636 (0.563--0.716) & 0.565 (0.487--0.631) & 1.000\\
+eGTEx & \ $+$ MAF              & $<$0.10 & 0.16 & $<$0.10 & 0.608 (0.520--0.700) & 0.574 (0.491--0.669) & 1.000\\
+eGTEx & \ $+$ substitution     & $<$0.10 & 0.21 & $<$0.10 & 0.627 (0.556--0.701) & 0.579 (0.503--0.671) & 1.000\\
+eGTEx & \ $+$ island           & $<$0.10 & 0.12 & $<$0.10 & 0.608 (0.531--0.705) & 0.584 (0.518--0.680) & 0.995\\
 \bottomrule
 \end{tabular}
 \end{table}

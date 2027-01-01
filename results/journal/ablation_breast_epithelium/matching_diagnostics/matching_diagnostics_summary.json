@@ -71,7 +71,7 @@
       "distinct_controls_used": 418,
       "exact_covariates": [],
       "matched_pairs": 418,
-      "scheme_seed": 16931150,
+      "scheme_seed": 3646017481,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -98,7 +98,7 @@
         "substitution"
       ],
       "matched_pairs": 418,
-      "scheme_seed": 2202373180,
+      "scheme_seed": 1606681983,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -127,7 +127,7 @@
         "cgi_position"
       ],
       "matched_pairs": 416,
-      "scheme_seed": 2843159936,
+      "scheme_seed": 3950513639,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -149,7 +149,7 @@
       "distinct_controls_used": 418,
       "exact_covariates": [],
       "matched_pairs": 418,
-      "scheme_seed": 1513189889,
+      "scheme_seed": 25408205,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -180,7 +180,7 @@
         "cgi_position"
       ],
       "matched_pairs": 416,
-      "scheme_seed": 3932433921,
+      "scheme_seed": 3293280506,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -204,7 +204,7 @@
       "distinct_controls_used": 418,
       "exact_covariates": [],
       "matched_pairs": 418,
-      "scheme_seed": 2985099138,
+      "scheme_seed": 3646017481,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -231,7 +231,7 @@
         "substitution"
       ],
       "matched_pairs": 418,
-      "scheme_seed": 3557285861,
+      "scheme_seed": 1606681983,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -260,7 +260,7 @@
         "cgi_position"
       ],
       "matched_pairs": 416,
-      "scheme_seed": 596689626,
+      "scheme_seed": 3950513639,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -282,7 +282,7 @@
       "distinct_controls_used": 418,
       "exact_covariates": [],
       "matched_pairs": 418,
-      "scheme_seed": 3912465405,
+      "scheme_seed": 25408205,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -313,7 +313,7 @@
         "cgi_position"
       ],
       "matched_pairs": 416,
-      "scheme_seed": 3824026793,
+      "scheme_seed": 696389823,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 418,
       "significant_total": 418,
@@ -337,7 +337,7 @@
       "distinct_controls_used": 4034,
       "exact_covariates": [],
       "matched_pairs": 4034,
-      "scheme_seed": 176848576,
+      "scheme_seed": 2176314367,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
@@ -350,7 +350,7 @@
         "distance_bp": 10.0,
         "maf": 0.05
       },
-      "common_support_fraction": 0.9985137478325489,
+      "common_support_fraction": 0.9987614565271241,
       "control_pool": 38829,
       "control_reuse_max": 1,
       "control_reuse_mean": 1.0,
@@ -359,16 +359,16 @@
         "maf",
         "substitution"
       ],
-      "distinct_controls_used": 4031,
+      "distinct_controls_used": 4032,
       "exact_covariates": [
         "substitution"
       ],
-      "matched_pairs": 4031,
-      "scheme_seed": 3050573479,
+      "matched_pairs": 4032,
+      "scheme_seed": 3002817636,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
-      "unmatched_no_caliper_match": 6,
+      "unmatched_no_caliper_match": 5,
       "unmatched_no_exact_stratum": 0,
       "with_replacement": false
     },
@@ -377,7 +377,7 @@
         "distance_bp": 10.0,
         "maf": 0.05
       },
-      "common_support_fraction": 0.9786970522665346,
+      "common_support_fraction": 0.9784493435719593,
       "control_pool": 38829,
       "control_reuse_max": 1,
       "control_reuse_mean": 1.0,
@@ -387,17 +387,17 @@
         "substitution",
         "cgi_position"
       ],
-      "distinct_controls_used": 3951,
+      "distinct_controls_used": 3950,
       "exact_covariates": [
         "substitution",
         "cgi_position"
       ],
-      "matched_pairs": 3951,
-      "scheme_seed": 1876852210,
+      "matched_pairs": 3950,
+      "scheme_seed": 490096101,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
-      "unmatched_no_caliper_match": 86,
+      "unmatched_no_caliper_match": 87,
       "unmatched_no_exact_stratum": 0,
       "with_replacement": false
     },
@@ -415,7 +415,7 @@
       "distinct_controls_used": 4037,
       "exact_covariates": [],
       "matched_pairs": 4037,
-      "scheme_seed": 3657200129,
+      "scheme_seed": 2629526946,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
@@ -446,7 +446,7 @@
         "cgi_position"
       ],
       "matched_pairs": 3952,
-      "scheme_seed": 810429110,
+      "scheme_seed": 3998235830,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
@@ -470,7 +470,7 @@
       "distinct_controls_used": 4034,
       "exact_covariates": [],
       "matched_pairs": 4034,
-      "scheme_seed": 2927296582,
+      "scheme_seed": 2176314367,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
@@ -497,7 +497,7 @@
         "substitution"
       ],
       "matched_pairs": 4032,
-      "scheme_seed": 1222084700,
+      "scheme_seed": 3002817636,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
@@ -510,7 +510,7 @@
         "distance_bp": 10.0,
         "maf": 0.05
       },
-      "common_support_fraction": 0.9789447609611097,
+      "common_support_fraction": 0.9784493435719593,
       "control_pool": 38829,
       "control_reuse_max": 1,
       "control_reuse_mean": 1.0,
@@ -520,17 +520,17 @@
         "substitution",
         "cgi_position"
       ],
-      "distinct_controls_used": 3952,
+      "distinct_controls_used": 3950,
       "exact_covariates": [
         "substitution",
         "cgi_position"
       ],
-      "matched_pairs": 3952,
-      "scheme_seed": 1885397333,
+      "matched_pairs": 3950,
+      "scheme_seed": 490096101,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
-      "unmatched_no_caliper_match": 85,
+      "unmatched_no_caliper_match": 87,
       "unmatched_no_exact_stratum": 0,
       "with_replacement": false
     },
@@ -548,7 +548,7 @@
       "distinct_controls_used": 4037,
       "exact_covariates": [],
       "matched_pairs": 4037,
-      "scheme_seed": 1391140406,
+      "scheme_seed": 2629526946,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
@@ -562,7 +562,7 @@
         "distance_bp": 10.0,
         "maf": 0.05
       },
-      "common_support_fraction": 0.9786970522665346,
+      "common_support_fraction": 0.9769630914045083,
       "control_pool": 38829,
       "control_reuse_max": 1,
       "control_reuse_mean": 1.0,
@@ -573,17 +573,17 @@
         "cgi_position",
         "baseline_beta_predicted"
       ],
-      "distinct_controls_used": 3951,
+      "distinct_controls_used": 3944,
       "exact_covariates": [
         "substitution",
         "cgi_position"
       ],
-      "matched_pairs": 3951,
-      "scheme_seed": 156869213,
+      "matched_pairs": 3944,
+      "scheme_seed": 3199363408,
       "significant_dropped_for_missing_covariates": 0,
       "significant_eligible_after_missingness": 4037,
       "significant_total": 4037,
-      "unmatched_no_caliper_match": 86,
+      "unmatched_no_caliper_match": 93,
       "unmatched_no_exact_stratum": 0,
       "with_replacement": false
     }
