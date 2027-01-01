@@ -629,19 +629,33 @@ data-disadvantage argument has no factual basis and must not be made.**
 | DeepMethylation | 414 bp, 207 per flank | tissue-specific epigenomic features | **binary methylation status (probability)**; regression secondary | multiple, incl. blood |
 | Methven | DNABERT-2 embeddings, positional cutting up to 100 kb | **single-cell ATAC-seq** | **meQTL direction + slope** | CD4+ T cells, monocytes |
 
-### The strongest argument, and it reverses the earlier framing
+### The legitimate distinction, stated without overreach
 
-**Methven is trained directly on meQTL slopes** — 244,491 cis-meQTLs, 50,190
-SNP–CpG pairs, supervised on direction and effect size. That is the exact
-quantity SilentMethyl is *evaluated* against zero-shot in GENOA and eGTEx.
+**CORRECTED.** An earlier version of this section said Methven "requires
+personalised single-cell ATAC-seq" and that it "has seen the target" while we
+have not. Both were too strong.
 
-So a head-to-head on mQTL concordance would be unfair **to SilentMethyl, not
-to Methven**. Methven has seen the target; we have not. Say this plainly: it
-is non-defensive, it is checkable, and it explains why the comparison would be
-uninformative in either direction. Methven also requires personalised
-single-cell ATAC-seq for the samples being predicted, which does not exist for
-TCGA-BRCA breast epithelium — a genuine and specific data obstacle, unlike the
-nearby-CpG one.
+Verbatim from the paper: the ATAC-seq data "for matching CD4+ T cell meQTL and
+monocyte meQTL were downloaded from the EpiMap Repository... which includes
+aggregated and uniformly re-processed functional genomics data from 3030
+references". That is public reference data for a matching cell type -- the same
+kind of input we use -- not per-participant measurement. The paper discusses
+personalised ATAC-seq as a capability the architecture permits, not as a
+requirement of the trained model. A breast-epithelium reference track would
+plausibly be available, so the data obstacle is much weaker than claimed.
+
+Nor is it test-set exposure. Methven was supervised on meQTL slopes from the
+meQTL EPIC Database in CD4+ T cells: a different cohort and tissue from GENOA
+and eGTEx. Being trained on the same *kind* of label is not the same as having
+seen our evaluation data, and saying otherwise would be unfair to them.
+
+What survives is a real but narrower distinction: Methven is supervised
+directly on meQTL effect direction and slope, while SilentMethyl is supervised
+on locus-level methylation and derives allele effects by differencing. A
+head-to-head on mQTL concordance compares a model trained for that task
+against one evaluated on it zero-shot. That is worth stating as a difference in
+task formulation; it is NOT grounds for calling the comparison unfair, and the
+letter no longer does.
 
 ### Job 67 scope — DDM is reproducible, so extend it
 
@@ -696,10 +710,10 @@ States: `planned` → `coded` → `queued` (submitted to scheduler) →
 | R1.m2 probe-body screen | planned — **unblocked by `build_data.sh`**, which fetches the full HM450 manifest | — | Methods §2.4 (`\pending`) |
 | R1.m3 Do–Tycko β/M contrast | **verified** | `asm_validation_tycko/scale_contrast/` | Results §3.4, Table S7 |
 | R1.m4 attention score, perturbation | written (score); planned (perturbation) | — | Methods §2.2 |
-| R2.1 population-level target | written | — | Abstract; Methods §2.1 |
+| R2.1 population-level target | **partial** — target stated; age/batch/composition/field-effect sensitivity still open | — | Abstract; Methods §2.1 |
 | R2.2 citations | **written** — all nine cited | — | Intro ¶2; bibliography |
 | R2.3 independent units | written | `revision_reanalysis/*_summary.json` | Results §3.3 ¶1, §3.4 ¶1 |
-| R2.4 balance diagnostics | **verified** | `matching_diagnostics/` | Methods §2.6, Results §3.3, Table S6 |
+| R2.4 balance diagnostics | **verified** (deterministic; block-level permutation; matched sets saved) | `matching_diagnostics/` | Methods §2.6, Results §3.3, Table S6 |
 | R2.5 order-dependence framing | written; pending verified order run | — | Results §3.5 ¶2 |
 | R2.6 STK11/NCOA2 caveats | written | — | Discussion ¶6 |
 | R2.7 stratification | verified | `revision_reanalysis/stratified_signed_concordance.csv` | — |

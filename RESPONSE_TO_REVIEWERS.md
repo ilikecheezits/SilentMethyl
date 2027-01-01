@@ -1,25 +1,3 @@
-**R3.6 — Candidate stability and tumour carriers.** `[AWAITING RUN]` for
-stability, `[READY]` for tumours.
-
-Seed stability is queued with R1.M2a.
-
-On tumour carriers we can answer now, and the answer is a limit rather than a
-result. The prioritized variants are somatic and individually rare: across the
-20 candidates, 16 are carried by a single TCGA-BRCA participant, one by two,
-one by three and two by five. The \textit{NCOA2} variant has one carrier.
-
-No carrier-versus-non-carrier comparison is therefore available. A one-carrier
-group has no usable variance; a rank among roughly 780 tumours is descriptive,
-not inferential; and with a single carrier an observed direction agrees with
-the prediction half the time by chance. Tumour purity, copy number at the
-locus, and the possibility that a somatic variant and a methylation change are
-both downstream of the same process would confound any such comparison even
-with more carriers. We report the carrier counts and state plainly that
-individual-level validation of these candidates is not available from this
-cohort at any sample size it contains. The analysis script refuses to emit a
-hypothesis test below ten carriers, so the limit is enforced rather than
-merely noted.
-
 # Response to reviewers — BIB-26-2670
 
 SilentMethyl: a multimodal framework for CpG methylation prediction and local
@@ -186,10 +164,20 @@ identical perturbed context vector.
 ## Reviewer 2
 
 **R2.1 — The target is a cohort median, not an individual's methylation.**
-`[READY]` Stated in the abstract and Methods: targets are cohort medians
-across 97 TCGA solid-tissue-normal breast samples, so the model predicts
-population-level methylation at a locus, not methylation in any individual.
-This also bounds what the variant-effect analyses can mean, which we now say.
+`[PARTIAL]`
+
+Stated in the abstract and Methods: targets are cohort medians across 97 TCGA
+solid-tissue-normal breast samples, so the model predicts population-level
+methylation at a locus, not methylation in any individual. This also bounds
+what the variant-effect analyses can mean, which we now say.
+
+We acknowledge that defining the target does not by itself answer the
+reviewer's question about sensitivity to donor age, batch, cell-type
+composition, field effects and probe coverage. Coverage is addressed in
+Supplementary Fig. S1. The remaining four require donor-level covariates
+joined to the methylation matrix, which we are assembling; we will either
+report the sensitivity analyses or state precisely which covariate was
+unavailable and why. This item is not yet complete.
 
 **R2.2 — Additional citations.** `[READY]`
 All nine suggested references have been added. One, Dai *et al.* 2024 (PMID
@@ -198,11 +186,25 @@ labels any methylation model is trained against and is cited in that context.
 The remaining eight are cited in the Introduction as illustrations of the
 breadth of deep learning in genome analysis.
 
-**R2.3 — Independent units.** `[READY]` Each table now states whether a row
-is a variant or a variant–CpG pair, with counts: the GENOA signed analysis
-rests on 26,048 unique variants at 16,687 CpGs across 251 blocks. Block
-bootstrap intervals were already computed on 1-Mb blocks rather than treating
-pairs as independent.
+**R2.3 — Independent units.** `[READY]`
+
+Each table now states whether a row is a variant or a variant--CpG pair, and
+we give the counts at every level of the GENOA analysis rather than a single
+figure, because the three subsets differ substantially:
+
+| subset | pairs | unique variants | unique CpGs |
+|---|---|---|---|
+| all scored pairs | 66,495 | 39,657 | 19,081 |
+| CpG-neutral (primary signed analysis) | 42,866 | 26,048 | 16,687 |
+| CpG-neutral and significant | 4,037 | 3,350 | 2,304 |
+
+The matched discrimination analyses use the 4,037 significant pairs against
+matched controls, so they rest on 3,350 unique variants at 2,304 CpGs; the
+signed concordance analyses use all 42,866 CpG-neutral pairs. An earlier draft
+of this response quoted the CpG-neutral totals against the significant
+analysis, which was incorrect; the manuscript attaches them to the 42,866
+pairs, as it should. Confidence intervals throughout resample 1-Mb genomic
+blocks (251 in GENOA) rather than treating pairs as independent.
 
 **R2.4 — Balance diagnostics and sensitivity of the matched comparison.**
 `[READY]`
@@ -220,15 +222,27 @@ removes every |SMD| above 0.1 in GENOA while retaining 3,952 of 4,037
 significant pairs (97.9% common support, no control used more than once. New
 Table S6).
 
-**Discrimination survives.** Within-pair discrimination under the fullest
-matching is 0.588 (0.543–0.624) on the β scale and 0.564 (0.525–0.601) on M,
-against 0.597 and 0.564 under distance matching alone; in eGTEx, 0.611
-(0.491–0.763) on 416 pairs. Matching minor allele frequency slightly
-*increased* discrimination (GENOA β 0.597 → 0.613), indicating the imbalance
-was not generating the signal. Permuting labels within matched pairs — which
-preserves both the matching and the block dependence structure, unlike a
-cohort-wide permutation — placed the observed value above all 2,000 draws in
-both cohorts.
+**Discrimination is not removed by the stricter matching.** On the rematched
+set, within-pair discrimination is 0.588 (0.551--0.625) on the β scale and
+0.566 (0.529--0.605) on M, against 0.584 (0.547--0.625) and 0.562
+(0.524--0.604) under distance matching alone; in eGTEx, 0.606 (0.510--0.727)
+on 416 pairs. Matching minor allele frequency did not reduce discrimination
+(GENOA β 0.584 to 0.610), though we note that an increase under adjustment
+cannot by itself exclude confounding.
+
+On significance we have corrected our own approach. Most matched pairs are not
+independent: 66% of significant GENOA pairs share a CpG with another pair and
+28% share a variant. We therefore flip labels once per 1-Mb block and apply the
+flip to every pair in that block, rather than flipping pairs independently,
+which would give an anti-conservative null. Under the clustered null the
+observed value exceeded all 2,000 draws in GENOA. We also note that the
+permutation test and the block bootstrap treat different quantities as random,
+and that in eGTEx the bootstrap interval includes chance; we therefore report
+GENOA as the cohort where discrimination survives stricter matching and do not
+claim conclusive discrimination in eGTEx.
+
+Matched sets for every scheme are saved, and the matching is deterministically
+seeded, so each value above can be recomputed on exactly the rows it came from.
 
 Limitations stated in the manuscript: residual baseline-methylation imbalance
 persists in eGTEx (0.11–0.12); local sequence composition could not be built
@@ -294,12 +308,18 @@ the paper shows that pretraining materially helps; no breast corpus of that
 scale exists for us, so an unpretrained retrain would compare against a
 knowingly weakened version of the published method.
 
-Methven is trained **directly on mQTL effect direction and slope** — 244,491
-cis-meQTLs in CD4+ T cells — which is the exact quantity our model is
-*evaluated* against zero-shot. A head-to-head on mQTL concordance would
-therefore favour Methven by construction and would be uninformative in either
-direction. It also requires matched single-cell ATAC-seq for the samples being
-predicted, which does not exist for TCGA-BRCA breast epithelium.
+Methven is trained directly on mQTL effect direction and slope (50,190
+SNP-CpG pairs from the meQTL EPIC Database, CD4+ T cells), whereas SilentMethyl
+learns locus-level methylation and derives allele effects by differencing
+predictions. The two therefore answer related questions under different
+supervision. We note explicitly that this is a difference in supervision
+target, not exposure to our evaluation data: Methven was trained on an
+independent cohort and tissue. Its accessibility input is drawn from the
+EpiMap repository for the matching cell type rather than from per-participant
+measurement, so it is reference data of the same kind we use. We therefore
+focus the quantitative comparison on methods that can be trained on the same
+locus-level targets and evaluated on the same held-out loci, and describe
+Methven's inputs, target and validation strategy in Table S4.
 
 **R3.2 — Practical utility: precision at the top of the ranking.** `[READY]`
 
@@ -330,9 +350,29 @@ could not be constructed because neither cohort's released statistics carry
 that annotation; the lead-mQTL subset is the closest available
 high-confidence set and is reported.
 
-**R3.6 — Candidate stability and tumour carriers.** `[AWAITING RUN]` /
-`[BLOCKED — DATA]` Seed stability is queued with R1.M2a. Tumour carrier
-counts need the rebuilt data.
+**R3.6 — Candidate stability and tumour carriers.** `[AWAITING RUN]` for
+stability, `[READY]` for carrier counts.
+
+Seed stability is queued with R1.M2a.
+
+On tumour carriers the answer is a limit rather than a result, and it does not
+depend on the queued runs. The prioritized variants are somatic and
+individually rare: across the 20 candidates, 16 are carried by a single
+TCGA-BRCA participant, one by two, one by three and two by five. The
+\textit{NCOA2} variant has one carrier. We report these counts, and separately
+note that the number of carriers with usable methylation at the relevant probe
+may be smaller still, since a carrier must also have passed methylation
+quality control at that probe.
+
+With one or a few carriers a carrier-versus-non-carrier comparison is not
+interpretable: there is no within-group variance, and a rank among roughly 780
+tumours is a descriptive position rather than a test. A single carrier may
+still support a descriptive observation, and we report the observed value and
+its position in the non-carrier distribution where available, but we do not
+attach a hypothesis test to it. Tumour purity, copy number at the locus, and
+the possibility that a somatic variant and a methylation change are both
+downstream of the same process would confound such a comparison even with more
+carriers.
 
 ### Minor
 

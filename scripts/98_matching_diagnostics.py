@@ -20,10 +20,17 @@ This script does four things.
    many significant pairs have no admissible control at all, which is the
    number that decides whether a matched analysis is still representative.
 
-3. PERMUTATION NULL THAT RESPECTS THE MATCHING. Labels are permuted WITHIN
-   matched pairs, not across the cohort. A cohort-wide permutation destroys
-   the matching and gives an optimistic null; flipping labels inside a pair
-   preserves both the matching and the block dependence structure.
+3. PERMUTATION NULL THAT RESPECTS THE MATCHING *AND* THE CLUSTERING. Labels
+   are flipped within matched pairs, never across the cohort, because a
+   cohort-wide permutation destroys the matching. But flipping each pair
+   independently is also wrong here: 66% of significant GENOA pairs share a
+   CpG with another pair and 28% share a variant, so pairs are not
+   independent, and independent flips understate the null variance. The flip
+   is therefore drawn once per 1-Mb block and applied to every pair in that
+   block, which is the standard cluster-level sign-flip null. The
+   independent-flip p-value is reported beside it, clearly labelled as
+   anti-conservative, so the gap between the two is visible rather than
+   hidden.
 
 4. THRESHOLD SENSITIVITY, keeping each cohort's own published threshold as
    the primary and reporting alternatives alongside.
@@ -66,6 +73,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import logging
 import os
 from pathlib import Path
@@ -90,6 +98,17 @@ DEFAULT_CALIPERS = {
     "gc_content": 0.05,
 }
 EXACT_COVARIATES = ("substitution", "cgi_position")
+
+
+def stable_seed(*parts) -> int:
+    """A reproducible seed from the given parts.
+
+    Python's built-in hash() is randomised per process for str, so using it
+    here made the matched set differ between runs of the same command. A
+    digest of the joined parts is stable across processes and machines.
+    """
+    key = "\x1f".join(str(p) for p in parts).encode()
+    return int.from_bytes(hashlib.blake2b(key, digest_size=4).digest(), "big")
 
 
 def atomic_csv(frame: pd.DataFrame, path: str | Path) -> None:
@@ -428,40 +447,88 @@ def within_pair_concordance(frame: pd.DataFrame, column: str) -> float:
 
 def within_pair_permutation(frame: pd.DataFrame, column: str, draws: int,
                             rng: np.random.Generator) -> dict:
-    """Null from flipping labels INSIDE matched pairs.
+    """Null from flipping labels inside matched pairs, clustered by block.
 
-    Permuting labels across the whole cohort would break the matching and
-    understate the null. Flipping within a pair keeps every matched pair
-    intact and keeps each pair inside its own genomic block, so the block
-    dependence structure is preserved too.
+    Permuting labels across the whole cohort would break the matching. But
+    flipping every pair independently assumes pairs are independent, and they
+    are not: most matched pairs share a CpG or a variant with another pair, so
+    independent flips give a null that is too tight and a p-value that is too
+    small. The primary null therefore draws ONE flip per 1-Mb block and applies
+    it to every pair in that block, so pairs that share loci move together.
+
+    Both are returned. The block-level value is the one to report; the
+    independent-pair value is kept only to show how much the clustering
+    matters, and is labelled anti-conservative.
     """
     observed = within_pair_concordance(frame, column)
     significant, control = matched_pair_arrays(frame, column)
     if significant.size == 0:
         return {"observed": observed, "permutation_p": None, "draws": 0}
-    values = np.column_stack([significant, control])
-    null = []
+
+    # Block label per retained pair, in the same order matched_pair_arrays
+    # returns them, so flips can be applied per block.
+    match = frame["_match_id"].to_numpy()
+    magnitude = frame[column].abs().to_numpy(float)
+    keep = np.isfinite(magnitude)
+    order = np.lexsort((frame["significant"].to_numpy(int)[keep], match[keep]))
+    blocks_sorted = frame["_block"].to_numpy()[keep][order]
+    match_sorted = match[keep][order]
+    starts = np.flatnonzero(np.r_[True, match_sorted[1:] != match_sorted[:-1]])
+    sizes = np.diff(np.r_[starts, match_sorted.size])
+    usable = starts[(sizes % 2 == 0) & (sizes >= 2)]
+    labels_sorted = frame["significant"].to_numpy(int)[keep][order]
+    valid = (labels_sorted[usable] == 0) & (labels_sorted[usable + 1] == 1)
+    # Key the block on the SIGNIFICANT member (index usable + 1), not the
+    # control. The control differs between matching schemes, so keying on it
+    # made the block count swing with the scheme -- 16 against 139 for eGTEx
+    # between distance-only and distance+MAF -- which is an artefact of which
+    # control was drawn rather than of the clustering being modelled. The
+    # significant set is fixed across schemes, so its blocks are the stable and
+    # meaningful unit here.
+    pair_blocks = blocks_sorted[usable + 1][valid]
+    if pair_blocks.size != significant.size:      # defensive: keep them aligned
+        pair_blocks = np.arange(significant.size)
+
+    codes, block_index = np.unique(pair_blocks, return_inverse=True)
+
+    def concordance_from(treated_side, control_side) -> float:
+        return float(np.mean(np.where(treated_side > control_side, 1.0,
+                                      np.where(treated_side == control_side,
+                                               0.5, 0.0))))
+
+    block_null, independent_null = [], []
     for _ in range(draws):
-        flip = rng.random(len(values)) < 0.5
-        treated_side = np.where(flip, values[:, 1], values[:, 0])
-        control_side = np.where(flip, values[:, 0], values[:, 1])
-        null.append(float(np.mean(np.where(treated_side > control_side, 1.0,
-                                           np.where(treated_side == control_side,
-                                                    0.5, 0.0)))))
-    null = np.asarray(null)
-    # One-sided: is observed discrimination above the within-pair null?
-    p = float((1.0 + np.sum(null >= observed)) / (1.0 + len(null)))
+        flip = (rng.random(len(codes)) < 0.5)[block_index]
+        block_null.append(concordance_from(
+            np.where(flip, control, significant),
+            np.where(flip, significant, control)))
+        flip_i = rng.random(significant.size) < 0.5
+        independent_null.append(concordance_from(
+            np.where(flip_i, control, significant),
+            np.where(flip_i, significant, control)))
+    block_null = np.asarray(block_null)
+    independent_null = np.asarray(independent_null)
+
+    def one_sided(null: np.ndarray) -> float:
+        return float((1.0 + np.sum(null >= observed)) / (1.0 + len(null)))
+
     return {
         "observed": observed,
-        "null_mean": float(null.mean()),
-        "null_2.5pct": float(np.percentile(null, 2.5)),
-        "null_97.5pct": float(np.percentile(null, 97.5)),
-        "permutation_p_one_sided": p,
-        "draws": int(len(null)),
-        "n_pairs": int(len(values)),
-        "null_definition": "labels flipped within each matched pair, which "
-                           "preserves both the matching and the block "
-                           "dependence structure",
+        "n_pairs": int(significant.size),
+        "n_blocks": int(len(codes)),
+        "permutation_p_one_sided": one_sided(block_null),
+        "null_mean": float(block_null.mean()),
+        "null_2.5pct": float(np.percentile(block_null, 2.5)),
+        "null_97.5pct": float(np.percentile(block_null, 97.5)),
+        "permutation_p_independent_pairs": one_sided(independent_null),
+        "null_sd_block_level": float(block_null.std(ddof=1)),
+        "null_sd_independent_pairs": float(independent_null.std(ddof=1)),
+        "draws": int(len(block_null)),
+        "null_definition": "PRIMARY: one label flip per 1-Mb block, applied to "
+                           "every matched pair in that block, so pairs sharing "
+                           "a CpG or variant move together. The "
+                           "independent-pairs p-value is anti-conservative and "
+                           "is reported only for comparison.",
     }
 
 
@@ -555,6 +622,7 @@ def main() -> int:
              "baseline_beta_predicted"],
     }
 
+    out_dir = args.output_dir
     balance_rows: list[dict] = []
     result_rows: list[dict] = []
     diagnostics: dict = {}
@@ -604,14 +672,30 @@ def main() -> int:
                           if c in EXACT_COVARIATES or data[c].notna().any()]
                 if "distance_bp" not in usable:
                     continue
-                matched, info = greedy_match(data, usable, DEFAULT_CALIPERS, rng)
-                diagnostics[f"{tag}::{scheme}"] = {**info, "covariates": usable}
+                # A fresh, deterministically seeded generator per
+                # (cohort, model, scheme). Sharing one generator made the
+                # matched set depend on how many draws earlier schemes had
+                # consumed, so re-running the script moved the point estimates
+                # (GENOA's fullest scheme shifted 0.588 -> 0.585 between runs).
+                # The matched set must be reproducible for the reported
+                # numbers to be checkable.
+                scheme_seed = stable_seed(args.random_seed, cohort, model, scheme)
+                matched, info = greedy_match(data, usable, DEFAULT_CALIPERS,
+                                             np.random.default_rng(scheme_seed))
+                diagnostics[f"{tag}::{scheme}"] = {**info, "covariates": usable,
+                                                  "scheme_seed": int(scheme_seed)}
                 if matched.empty:
                     LOGGER.warning("%s %s: no matched pairs", tag, scheme)
                     continue
                 balance_rows.extend(balance_table(
                     matched, "after_matching", numeric, categorical,
                     scheme=scheme, **context))
+                # Save the matched set so every statistic quoted from it can be
+                # recomputed on exactly these rows.
+                atomic_csv(matched[["Pair_UID", "_match_id", "significant",
+                                    "_block", "probeID", "distance_bp",
+                                    "Predicted_Delta_M", "Predicted_Delta_Beta"]],
+                           out_dir / "matched_sets" / f"{tag}__{scheme}.csv")
 
                 for label, column in (("m", "Predicted_Delta_M"),
                                       ("beta", "Predicted_Delta_Beta")):
@@ -640,7 +724,10 @@ def main() -> int:
                         "common_support_fraction": info["common_support_fraction"],
                         "permutation_p_one_sided":
                             permutation.get("permutation_p_one_sided"),
+                        "permutation_p_independent_pairs":
+                            permutation.get("permutation_p_independent_pairs"),
                         "permutation_null_mean": permutation.get("null_mean"),
+                        "permutation_n_blocks": permutation.get("n_blocks"),
                     })
                 LOGGER.info("%s %s: %d matched pairs, common support %.2f",
                             tag, scheme, info["matched_pairs"],
@@ -652,8 +739,11 @@ def main() -> int:
                                            observed, composition)
                     if alternative["significant"].sum() < 50:
                         continue
+                    threshold_seed = stable_seed(args.random_seed, cohort,
+                                                 model, threshold)
                     matched, info = greedy_match(
-                        alternative, ["distance_bp"], DEFAULT_CALIPERS, rng)
+                        alternative, ["distance_bp"], DEFAULT_CALIPERS,
+                        np.random.default_rng(threshold_seed))
                     if matched.empty:
                         continue
                     result_rows.append({
@@ -667,7 +757,7 @@ def main() -> int:
                         "common_support_fraction": info["common_support_fraction"],
                     })
 
-    out = args.output_dir
+    out = out_dir
     atomic_csv(pd.DataFrame(balance_rows), out / "balance_diagnostics.csv")
     atomic_csv(pd.DataFrame(result_rows), out / "matched_discrimination.csv")
     atomic_json({
