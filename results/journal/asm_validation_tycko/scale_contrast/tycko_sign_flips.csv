@@ -1,0 +1,3 @@
+model,n_snps,sign_flips_between_scales,sign_flip_fraction,zero_on_m_scale,zero_on_beta_scale,observed_exact_ties,flips_excluding_zeros
+fusion,722,16,0.0221606648199446,0,0,1,16
+sequence,722,15,0.02077562326869806,0,0,1,15

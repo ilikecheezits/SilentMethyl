@@ -230,3 +230,9 @@ package-lock.json
 !results/supplementary_package
 !results/supplementary_package/**/*.csv
 !results/supplementary_package/**/*.txt
+
+# Revision analyses (BIB-26-2670 major revision). The blanket *.csv rule above
+# would otherwise drop the tables behind the new manuscript numbers.
+!results/journal/ablation_breast_epithelium/revision_reanalysis/*.csv
+!results/journal/ablation_breast_epithelium/matching_diagnostics/*.csv
+!results/journal/asm_validation_tycko/scale_contrast/*.csv

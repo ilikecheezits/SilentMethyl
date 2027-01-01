@@ -1,0 +1,3 @@
+model,pairs,scale_sign_disagreement,strands_agree_pairs,scale_disagreement_when_strands_agree,strands_disagree_pairs,scale_disagreement_when_strands_disagree,median_abs_delta_beta_when_scales_disagree,median_abs_delta_beta_when_scales_agree
+fusion,9822,176,6503,0,3319,176,0.00021434575,0.0043755173
+sequence,9822,157,6667,0,3155,157,0.0002837181,0.004895985
