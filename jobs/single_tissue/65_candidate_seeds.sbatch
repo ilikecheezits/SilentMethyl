@@ -91,9 +91,41 @@ if rows:
     print(f"[*] wrote {target}")
 PYEOF
 
+echo "--- tumour carriers of the prioritized candidates (R3.6) ---"
+# The ~780 primary-tumour columns live in the SAME
+# TCGA-BRCA.methylation450.tsv.gz that build_data.sh already downloads, so no
+# extra retrieval is needed. build_tcga_tumor_cohort.py writes two cohorts and
+# reports the participant overlap with the training normals; prefer the
+# unpaired one for any carrier who also contributed a training normal, since
+# such a carrier is not independent of the model.
+#
+# The inferential limit is already known and does not depend on this step:
+# of the 20 candidates, 16 have a single carrier, one has two, one has three
+# and two have five. No carrier-versus-non-carrier test is available at those
+# counts, and script 94 refuses to emit one.
+#
+# What this step does and does NOT produce: build_tcga_tumor_cohort.py writes
+# AGGREGATED columns (median beta across tumours), not one column per barcode,
+# so script 94 will emit carrier counts and log that per-carrier beta is
+# unavailable. Per-carrier values would need the raw
+# TCGA-BRCA.methylation450.tsv.gz read in chunks, which is deliberately not
+# implemented: at one carrier per candidate it would buy no inference.
+if [ ! -s data/external/tcga_tumor/tcga_tumor_all.csv ]; then
+  $PY -u data/build_tcga_tumor_cohort.py || \
+    echo "WARN: tumour cohort build failed; carrier counts still stand" >&2
+fi
+for COHORT in tcga_tumor_unpaired tcga_tumor_all; do
+  if [ -s "data/external/tcga_tumor/${COHORT}.csv" ]; then
+    $PY -u scripts/94_tumour_carrier_methylation.py \
+        --tumour-cohort "data/external/tcga_tumor/${COHORT}.csv" \
+        --output-dir "$OUT/tumour_carriers/${COHORT}"
+  fi
+done
+
 check_no_clobber "$STAMP"
 echo "[*] key outputs:"
 echo "    $OUT/stability/pairwise_run_stability.csv   (top-10/20/50 overlap)"
 echo "    $OUT/stability/candidate_run_consensus.csv  (consensus ranking)"
 echo "    $OUT/stability/ncoa2_per_seed.csv           (the named candidate)"
+echo "    $OUT/tumour_carriers/*/carrier_methylation.csv  (R3.6, descriptive only)"
 echo "=== candidate seeds done $(date -u +%FT%TZ) ==="

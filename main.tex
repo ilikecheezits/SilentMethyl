@@ -111,7 +111,7 @@ Predicting how nucleotide variants influence local methylation remains challengi
 \section{Introduction}
 DNA methylation is a major component of epigenetic regulation and is closely associated with genomic context, chromatin organization, and transcriptional activity \cite{jones2012functions,schubeler2015function}. Single-nucleotide variants (SNVs) can also be associated with local differences in DNA methylation. However, directly characterizing the methylation consequences of individual variants remains challenging because datasets containing matched genetic and epigenetic measurements are limited, while experimental testing of large numbers of candidate variants is difficult. Computational models that predict CpG methylation from genomic information may therefore provide a useful means of identifying loci and variants for downstream functional investigation.
  
-Deep learning approaches have shown that DNA sequence contains substantial information for predicting methylation and other regulatory properties \cite{angermueller2017deepcpg,zhou2015predicting,avsec2021effective,camillo2024cpgpt}. CpGenie predicts CpG methylation from local DNA sequence and evaluates sequence substitutions using methylation quantitative trait loci (mQTLs) \cite{zeng2017cpgenie}, whereas other approaches incorporate tissue-specific or chromatin information, including INTERACT, DeepMethylation, Methven, and more recent multi-cell-type methylation models \cite{zhou2022interact,li2026deepmethylation,liu2025methven,jin2026melody}. \new{Complementary work has also improved the measurement of methylation itself, for example by typing methylation directly from Nanopore current signals with attention-based models \cite{dai2024nanopore}, which determines the quality of the labels any predictive model is trained against.} Together, these studies indicate that both DNA sequence and the surrounding regulatory environment can contribute to methylation prediction.
+Deep learning approaches have shown that DNA sequence contains substantial information for predicting methylation and other regulatory properties \cite{angermueller2017deepcpg,zhou2015predicting,avsec2021effective,camillo2024cpgpt}. CpGenie predicts CpG methylation from local DNA sequence and evaluates sequence substitutions using methylation quantitative trait loci (mQTLs) \cite{zeng2017cpgenie}, whereas other approaches incorporate tissue-specific or chromatin information, including INTERACT, DeepMethylation, Methven, and more recent multi-cell-type methylation models \cite{zhou2022interact,li2026deepmethylation,liu2025methven,jin2026melody}. \new{Complementary work has also improved the measurement of methylation itself, for example by typing methylation directly from Nanopore current signals with attention-based models \cite{dai2024nanopore}, which determines the quality of the labels any predictive model is trained against.} Together, these studies indicate that both DNA sequence and the surrounding regulatory environment can contribute to methylation prediction. \new{Deep learning has been applied widely across genomics beyond methylation, including transcript and isoform reconstruction from long reads \cite{chen2026isatools,chen2026isodiffr}, variant calling in difficult genomic regions \cite{zhang2026vcboost}, single-cell expression clustering \cite{li2025scdgg}, molecular interaction prediction \cite{xie2026mfdrdti,xiong2025mgrlddi}, genomic island detection \cite{guo2023genomicisland} and curated mutation resources \cite{yang2022hpvmdc}, which together illustrate the breadth of representation learning in genome analysis.}
  
 However, predicting the methylation state of a genomic locus and predicting the change in methylation caused by a nucleotide substitution are related but distinct problems. A model can predict baseline methylation accurately without necessarily predicting a local variant effect with comparable accuracy. Chromatin accessibility, histone modifications, and evolutionary conservation may provide useful information about the methylation state at a CpG locus, whereas paired REF and ALT sequences are evaluated at the same genomic locus and therefore share the same reference epigenomic context. Baseline methylation prediction and variant-effect prediction should therefore be evaluated separately.
  
@@ -375,7 +375,7 @@ When used to separate significant mQTLs from controls in GENOA, distance alone p
  
 The gate and context perturbation analyses explain the different roles reference context has in baseline prediction and variant effects. Overall, these tests demonstrate the role context has on direct model outputs, but do not show that context improves variant-effect prediction accuracy.    
  
-The \textit{NCOA2} analysis demonstrates how these predictions can be translated into a specific biological hypothesis. The pathogenic stop-gain variant has an established coding consequence, but its predicted methylation effect is still a separate hypothesis. However, neither case has been experimentally verified. \new{Two limits on these examples should be stated without hedging. Both \textit{STK11} target probes lie on training chromosomes, so these predictions are not held out and cannot serve as validation of any kind; they illustrate how the scoring procedure applies to nonsynonymous variants within a background the model has already seen. And the established pathogenicity of rs148928808 concerns its coding consequence, a premature stop codon, which carries no information about whether the predicted local methylation change is real: a variant can be unambiguously pathogenic through a mechanism entirely unrelated to methylation. Known clinical significance is therefore not evidence for the predicted methylation effect, and we do not offer it as such.}
+The \textit{NCOA2} analysis demonstrates how these predictions can be translated into a specific biological hypothesis. The pathogenic stop-gain variant has an established coding consequence, but its predicted methylation effect is still a separate hypothesis. However, neither case has been experimentally verified. \new{Two limits on these examples should be stated without hedging. Both \textit{STK11} target probes lie on training chromosomes, so these predictions are not held out and cannot serve as validation of any kind; they illustrate how the scoring procedure applies to nonsynonymous variants within a background the model has already seen. And the established pathogenicity of rs148928808 concerns its coding consequence, a premature stop codon, which carries no information about whether the predicted local methylation change is real: a variant can be unambiguously pathogenic through a mechanism entirely unrelated to methylation. Known clinical significance is therefore not evidence for the predicted methylation effect, and we do not offer it as such. A third limit concerns validation in tumours. The prioritized variants are somatic and individually rare: across the 20 candidates, 16 are carried by a single TCGA-BRCA participant, one by two, one by three and two by five, and the \textit{NCOA2} variant has a single carrier. Comparing methylation in carriers against non-carriers is therefore descriptive at best; a one-carrier group has no usable variance, a rank among roughly 780 tumours is not a hypothesis test, and with a single carrier an observed direction agrees with the prediction half the time by chance. Tumour purity, copy number at the locus, and the possibility that a somatic variant and a methylation change are both downstream of the same process would further confound any such comparison. We therefore report carrier counts rather than a carrier-versus-non-carrier statistic, and note that individual-level validation of these candidates is not available from this cohort at any sample size it contains.}
  
 Several limitations define the current scope of these findings. Methylation targets were taken from cohort medians of 97 TCGA solid-tissue-normal breast samples collected adjacent to tumors and may therefore retain field effects or cell-composition heterogeneity \cite{tcga2012breast,teschendorff2016field}. The epigenomic context was derived from reference tracks from primary breast epithelium rather than individual samples, and HM450 measurements cover only a subset of genomic CpGs. The additional chromosome splits do not replace validation in independent breast cohorts. In addition, external mQTL benchmarks only test germline variants and do not directly validate somatic candidates. Predictions also only consider the local input window. \new{Our benchmarking against published methods covers CpGenie and DeepCpG, both from 2017, retrained on identical splits. More recent methods that combine sequence with tissue or chromatin information, including INTERACT, DeepMethylation and Methven, are not included as retrained comparators: a fair head-to-head requires retraining each on our splits and targets, because evaluating published weights on our test chromosomes would compare different training distributions, and for at least one of these methods the published training chromosomes overlap our test split. A qualitative comparison of inputs, targets and validation strategy is given in the Supplementary data, and a feature-matched reimplementation of the DeepMethylation architecture trained on our splits is reported there.} \new{A further limitation is that the contribution of the gating mechanism itself, as opposed to the value of combining the two modalities, is assessed only against simpler combiners on baseline prediction.} Future work should focus on independent tissue-matched validation, more probe coverage, and direct experimental testing of high priority variants.
  
@@ -503,6 +503,65 @@ Qiang Dai, Hao Chen, Wen-Jing Yi, Jia-Nan Zhao, Wei Zhang, Ping-An He, Xiao-Qin
 \newblock \emph{Briefings in Bioinformatics}, 25\penalty0 (6):\penalty0
   bbae596, 2024.
 \newblock \doi{10.1093/bib/bbae596}.}
+
+\new{\bibitem[Chen et~al.(2026a)]{chen2026isatools}
+Hao Chen, Yu-Chen Zhang, Qi Dai, et~al.
+\newblock Efficient reconstruction of full-length {RNA} isoforms using
+  {ISAtools} and large-scale {PacBio} circular consensus sequencing data.
+\newblock \emph{Briefings in Bioinformatics}, 27, 2026.
+\newblock \doi{10.1093/bib/bbag403}.}
+
+\new{\bibitem[Zhang et~al.(2026)]{zhang2026vcboost}
+Yu Zhang, Hao Chen, Xin Liu, et~al.
+\newblock {VCboost}: reducing false positives in long-read variant calling for
+  single-nucleotide polymorphism and indel detection in challenging genomic
+  regions.
+\newblock \emph{Briefings in Bioinformatics}, 27, 2026.
+\newblock \doi{10.1093/bib/bbag405}.}
+
+\new{\bibitem[Chen et~al.(2026b)]{chen2026isodiffr}
+Hao Chen, Yu Qian, Qi Dai, et~al.
+\newblock Analyzing cell-type-specific isoform expression using {IsoDiffR} and
+  long-read single-cell {RNA} sequencing.
+\newblock \emph{Bioinformatics}, 42, 2026.
+\newblock \doi{10.1093/bioinformatics/btaf664}.}
+
+\new{\bibitem[Xie et~al.(2026)]{xie2026mfdrdti}
+Dan Xie, Xin Yu, Yu Zeng, et~al.
+\newblock {MFDR-DTI}: multisource feature decoupling and dual-level
+  reorganization fusion for accurate drug--target interaction prediction.
+\newblock \emph{ACS Omega}, 11:\penalty0 19641--19657, 2026.
+\newblock \doi{10.1021/acsomega.5c13460}.}
+
+\new{\bibitem[Xiong et~al.(2025)]{xiong2025mgrlddi}
+Ping Xiong, Hao Chen, Jie Zhou, et~al.
+\newblock {MGRL-DDI}: multiview graph representation learning for accurate
+  drug--drug interaction prediction.
+\newblock \emph{Journal of Chemical Information and Modeling}, 65:\penalty0
+  9800--9814, 2025.
+\newblock \doi{10.1021/acs.jcim.5c01773}.}
+
+\new{\bibitem[Li et~al.(2025)]{li2025scdgg}
+Jing Li, Wei Zhang, and Qi Dai.
+\newblock {scDGG}: dynamic gene graphs for enhancing clustering analysis of
+  single-cell {RNA} sequencing data via spatiotemporal representations.
+\newblock \emph{Computational Biology and Chemistry}, 118:\penalty0 108483,
+  2025.
+\newblock \doi{10.1016/j.compbiolchem.2025.108483}.}
+
+\new{\bibitem[Guo et~al.(2023)]{guo2023genomicisland}
+Xiang Guo, Yan Guo, Hao Chen, et~al.
+\newblock Systematic comparison of genome information processing and boundary
+  recognition tools used for genomic island detection.
+\newblock \emph{Computers in Biology and Medicine}, 166:\penalty0 107550, 2023.
+\newblock \doi{10.1016/j.compbiomed.2023.107550}.}
+
+\new{\bibitem[Yang et~al.(2022)]{yang2022hpvmdc}
+Zhe Yang, Wen Yi, Jing Tao, et~al.
+\newblock {HPVMD-C}: a disease-based mutation database of human papillomavirus
+  in {China}.
+\newblock \emph{Database}, 2022, 2022.
+\newblock \doi{10.1093/database/baac018}.}
 
 \bibitem[{The Cancer Genome Atlas Network}(2012)]{tcga2012breast}
 {The Cancer Genome Atlas Network}.

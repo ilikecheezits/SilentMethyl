@@ -1,0 +1,17 @@
+{
+  "analysis": "tumour carriers of prioritized candidates",
+  "carrier_count_distribution": {
+    "1": 16,
+    "2": 1,
+    "3": 1,
+    "5": 2
+  },
+  "conclusion": "Carrier counts are known from the candidate table alone and do not require the tumour methylation matrix. At these counts no carrier-versus-non-carrier test is available; the analysis can only be descriptive. Build the tumour cohort with data/build_tcga_tumor_cohort.py to add per-carrier beta values, but the inferential limit will not change.",
+  "max_carriers": 5,
+  "n_candidates": 20,
+  "reviewer_items": [
+    "R3.6"
+  ],
+  "tumour_cohort_expected_at": "/nonexistent/tcga_tumor_all.csv",
+  "tumour_cohort_present": false
+}

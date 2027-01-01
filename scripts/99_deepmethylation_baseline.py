@@ -147,7 +147,10 @@ def build_model(annotation_dim: int = ANNOTATION_DIM, dropout: float = 0.2):
                 nn.Linear(64, 64), nn.ReLU(),
             )
             self.dropout = nn.Dropout(dropout)
-            # Linear output on the continuous beta scale, per the paper.
+            # Linear output on the continuous beta scale. NOTE: this is a
+            # DEPARTURE from the published primary formulation, which predicts
+            # methylation STATUS as a probability (AUROC 0.909) and reports a
+            # regression variant only as a secondary extension.
             self.head = nn.Linear(256 + 64, 1)
 
         def forward(self, sequence, annotation):
@@ -388,6 +391,176 @@ def run_score(args) -> int:
     return 0
 
 
+def substitute_allele(sequence: str, window_index: int, ref: str, alt: str,
+                      flank: int = FLANK) -> tuple[str, str]:
+    """Return (reference, alternate) 414-base inputs for one variant-CpG pair.
+
+    `window_index` is the variant's 0-based offset into the STORED sequence,
+    the same convention `20_variant_scoring.py` uses (Mutation_Window_Index).
+    The reference base at that offset is checked against `ref` before the
+    substitution, and a mismatch is an error rather than a silent skip.
+
+    Returns None when the variant cannot be represented in this model's input:
+    either it falls outside the 207 bases either side of the CpG, or it hits
+    one of the two central bases that the published geometry removes. Both are
+    real limits of the published architecture, not defects of this adaptation,
+    and both are counted rather than quietly dropped.
+    """
+    sequence = sequence.upper()
+    ref, alt = ref.upper(), alt.upper()
+    centre_right = len(sequence) // 2
+    centre_left = centre_right - 1
+    if sequence[window_index] != ref:
+        raise ValueError(
+            f"reference base mismatch at offset {window_index}: stored "
+            f"{sequence[window_index]}, expected {ref}")
+    if window_index in (centre_left, centre_right):
+        return None                       # the target CpG itself
+    if not (centre_left - flank <= window_index < centre_right + 1 + flank):
+        return None                       # beyond +/-207 bp
+    mutated = sequence[:window_index] + alt + sequence[window_index + 1:]
+    return flanks_without_cpg(sequence, flank), flanks_without_cpg(mutated, flank)
+
+
+def run_delta(args) -> int:
+    """Delta DeepMethylation (DDM): the published variant-effect procedure.
+
+    Quoting the paper: a variant allele is introduced into the sequence
+    flanking a CpG, both sequences are passed through the trained model, and
+    the effect is the difference of the predicted values. That is a plain
+    forward-pass difference with nothing proprietary in it, and it is
+    structurally identical to SilentMethyl's paired allelic scoring, which is
+    what makes the head-to-head meaningful.
+
+    Two caveats travel with every number this produces.
+
+    Coverage. The published input reaches only 207 bases either side of the
+    CpG, so pairs further out cannot be scored at all, and variants that hit
+    the target CpG cannot be represented because the geometry removes those
+    bases. Any comparison against SilentMethyl must therefore be restricted to
+    the pairs BOTH models can score, and the counts are written to the summary
+    so the restriction is visible.
+
+    Scale. The published model predicts methylation STATUS as a probability,
+    so its published deltas are changes in probability. This adaptation
+    regresses continuous beta, so its deltas are changes in beta. They are not
+    the same quantity, and the difference is a departure from the published
+    formulation rather than a reproduction of it.
+    """
+    import torch
+
+    device = choose_device(args.device)
+    pairs = pd.read_csv(args.pairs_path, low_memory=False)
+    needed = {"probeID", "Ref", "Alt", "Mutation_Window_Index"}
+    absent = needed - set(pairs.columns)
+    if absent:
+        raise SystemExit(f"{args.pairs_path} is missing columns: {sorted(absent)}")
+
+    wanted = set(pairs["probeID"].astype(str))
+    sequences: dict[str, str] = {}
+    annotations: dict[str, np.ndarray] = {}
+    columns = ["probeID", "Healthy_5000bp_DNA"] + TABULAR_FEATURES + MISSING_FEATURES
+    for chunk in pd.read_csv(args.probe_source, usecols=lambda c: c in set(columns),
+                             chunksize=20_000, low_memory=False):
+        keep = chunk[chunk["probeID"].astype(str).isin(wanted)]
+        for _, row in keep.iterrows():
+            probe = str(row["probeID"])
+            sequences[probe] = str(row["Healthy_5000bp_DNA"])
+            annotations[probe] = np.concatenate([
+                row[TABULAR_FEATURES].to_numpy(np.float32),
+                row[MISSING_FEATURES].to_numpy(np.float32)])
+    LOGGER.info("sequences found for %d of %d probes", len(sequences), len(wanted))
+
+    state = torch.load(args.weights_path, map_location="cpu")
+    model = build_model()
+    model.load_state_dict(state["model"] if "model" in state else state)
+    model.to(device).eval()
+    mean = np.asarray(state.get("annotation_mean", 0.0), dtype=np.float32)
+    sd = np.asarray(state.get("annotation_sd", 1.0), dtype=np.float32)
+
+    counters = {"scored": 0, "probe_missing": 0, "outside_window": 0,
+                "alters_target_cpg": 0, "reference_mismatch": 0}
+    rows, batch = [], []
+
+    def flush():
+        if not batch:
+            return
+        ref_x = torch.from_numpy(np.stack([b[0] for b in batch])).to(device)
+        alt_x = torch.from_numpy(np.stack([b[1] for b in batch])).to(device)
+        ann = torch.from_numpy(np.stack([b[2] for b in batch])).to(device)
+        with torch.no_grad():
+            ref_p = model(ref_x, ann).squeeze(-1).cpu().numpy()
+            alt_p = model(alt_x, ann).squeeze(-1).cpu().numpy()
+        for (_, _, _, meta), r, a in zip(batch, ref_p, alt_p):
+            rows.append({**meta, "DDM_Ref_Beta": float(r),
+                         "DDM_Alt_Beta": float(a),
+                         "DDM_Predicted_Delta_Beta": float(a - r)})
+        batch.clear()
+
+    for _, row in pairs.iterrows():
+        probe = str(row["probeID"])
+        if probe not in sequences:
+            counters["probe_missing"] += 1
+            continue
+        try:
+            built = substitute_allele(sequences[probe],
+                                      int(row["Mutation_Window_Index"]),
+                                      str(row["Ref"]), str(row["Alt"]))
+        except ValueError:
+            counters["reference_mismatch"] += 1
+            continue
+        if built is None:
+            centre = len(sequences[probe]) // 2
+            if int(row["Mutation_Window_Index"]) in (centre - 1, centre):
+                counters["alters_target_cpg"] += 1
+            else:
+                counters["outside_window"] += 1
+            continue
+        reference, alternate = built
+        ann = (annotations[probe] - mean) / np.where(sd == 0, 1.0, sd)
+        meta = {c: row[c] for c in pairs.columns
+                if c in {"Pair_UID", "probeID", "Variant_ID", "Ref", "Alt",
+                         "abs_distance_bp", "cpg_chr", "cpg_pos_hg38"}}
+        batch.append((one_hot(reference), one_hot(alternate),
+                      ann.astype(np.float32), meta))
+        counters["scored"] += 1
+        if len(batch) >= args.batch_size:
+            flush()
+    flush()
+
+    if not rows:
+        raise SystemExit("no pairs could be scored; see the counters above")
+    out = Path(args.output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    atomic_csv(pd.DataFrame(rows), out / "ddm_pair_scores.csv")
+    atomic_json({
+        "analysis": "Delta DeepMethylation (DDM) variant scoring",
+        "reviewer_items": ["R3.1"],
+        "counters": counters,
+        "pairs_in": int(len(pairs)),
+        "weights_path": str(args.weights_path),
+        "flank_bp": FLANK,
+        "caveats": [
+            "coverage: the published input reaches only 207 bases either side "
+            "of the CpG, so any comparison against SilentMethyl must be "
+            "restricted to pairs both models can score; see counters",
+            "variants altering the target CpG cannot be represented, because "
+            "the published geometry removes those two bases",
+            "scale: the published model emits a methylation probability and "
+            "its deltas are probability changes; this adaptation regresses "
+            "continuous beta, so its deltas are beta changes. Not the same "
+            "quantity as the published DDM",
+            "the annotation branch carries our context features, not the "
+            "original study's, so any difference confounds architecture with "
+            "features",
+        ],
+    }, out / "ddm_summary.json")
+    LOGGER.info("scored %d pairs; wrote %s", counters["scored"], out)
+    for key, value in counters.items():
+        LOGGER.info("  %-22s %d", key, value)
+    return 0
+
+
 def run_selftest(args) -> int:
     """Verify the implementation with no real data present.
 
@@ -511,6 +684,18 @@ def parse_args() -> argparse.Namespace:
                    help="Our predictions.csv, for a paired comparison on "
                         "probes both models scored.")
 
+    d = sub.add_parser("delta", parents=[common])
+    d.add_argument("--pairs-path", type=Path, required=True,
+                   help="scoring pairs CSV, the same input 20_variant_scoring "
+                        "consumes (needs probeID, Ref, Alt, "
+                        "Mutation_Window_Index)")
+    d.add_argument("--probe-source", type=Path, required=True,
+                   help="split CSV holding Healthy_5000bp_DNA per probeID")
+    d.add_argument("--weights-path", type=Path, required=True)
+    # NOTE: --batch-size comes from `common`; redefining it here raised
+    # argparse.ArgumentError at parse time.
+    d.add_argument("--output-dir", type=Path, required=True)
+
     c = sub.add_parser("selftest", parents=[common])
     c.add_argument("--selftest-steps", type=int, default=50)
     c.add_argument("--output-dir", type=Path,
@@ -526,6 +711,8 @@ def main() -> int:
         return run_train(args)
     if args.command == "score":
         return run_score(args)
+    if args.command == "delta":
+        return run_delta(args)
     return run_selftest(args)
 
 

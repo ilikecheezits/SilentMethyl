@@ -9,6 +9,15 @@ been done, and what still needs the cluster. Item IDs (`R1.M1`, `R2.4`, …) are
 used in commit messages, script docstrings and the response letter so a point
 can be traced from the letter to the code that answers it.
 
+**Companion files — this plan is not the whole record.**
+
+| file | what it holds |
+|---|---|
+| `RESPONSE_TO_REVIEWERS.md` | the drafted reply to all 28 comments, each tagged `[READY]`, `[AWAITING RUN]`, `[BLOCKED — DATA]` or `[DECISION]`. This is the submission deliverable; the plan is the working record behind it. |
+| `main.tex`, `supplementary.tex` | the manuscript edits themselves, in red (`\new{}`). To review the prose rather than the tracker, read `git diff 6a69757 -- main.tex supplementary.tex`. |
+| `figures/workflow_standalone.tex.note` | why Figure 1 cannot be fixed in this repository, with the measured label sizes. |
+| `scripts/95`–`99` | the analyses. Each docstring states what the script does, what it deliberately does not claim, and which covariates or inputs were unavailable. |
+
 **Status key**
 
 | mark | meaning |
@@ -449,12 +458,14 @@ edits.
 
 Script 98 (R2.4, R3.5) and script 95 (R1.m3) are **done and run locally**; see
 §2.4 and §2.5. Still to be written, all CPU but blocked on a partial `data/`
-rebuild: the probe-body screen (R1.m2, part of R3.5), the paired transfer
-deciles (R1.M4) and the tumour-methylation check (R3.6).
+rebuild: the probe-body screen (R1.m2, part of R3.5) and the paired transfer
+deciles (R1.M4). The tumour-methylation check (R3.6) is answered: see the
+tracker. Note that R1.m2 is unblocked by `build_data.sh`, which already fetches
+the full HM450 manifest carrying the probe-design fields.
 
 ---
 
-## 7. Three things that need your decision
+## 7. Things that need your decision
 
 **5.1 Reviewer 2's citation list.** All nine PMIDs were checked against
 PubMed:
@@ -481,11 +492,12 @@ would rather add them all to avoid friction, say so and it takes five minutes
 — but it is your name on the reference list, so the call is yours.
 
 **5.2 Reviewer 3's DeepMethylation comparison (R3.1). SUPERSEDED — see
-§3.** This section previously recommended declining a retrained comparison
-on cost grounds. That was wrong: the architecture is 0.27 M parameters and
-trains in well under an hour. The recommendation is now to **run it**, once
-`data/` is rebuilt. INTERACT and Methven remain qualitative-table only, for
-reasons of task formulation rather than cost.
+§3 and §7d.** This section previously recommended declining a retrained
+comparison on cost grounds. That was wrong: the architecture is 0.27 M
+parameters and trains in well under an hour. The recommendation is now to
+**run it**, once `data/` is rebuilt. INTERACT and Methven remain
+qualitative-table only; §7d states the reason to give and the reason NOT to
+give.
 
 **5.3 The honest framing problem.** Reviewers 2 and 3 both circle the same
 thing: the fusion model does not beat sequence-only on any external
@@ -557,6 +569,114 @@ in sign** — zero flips among the 6,503 strand-agreeing pairs. Where they flip
 the effect is negligible (median |Δβ| 2.1e-4 against 4.4e-3). Ties change
 results below the fourth decimal under all three conventions.
 
+## 7d. Comparator scope — VERIFIED against the papers
+
+All three papers were read in full from PMC (PMC9407663, PMC11924033,
+PMC13340841). **Three claims I made earlier were wrong and are corrected
+here.** The earlier version of this section, and the INTERACT and
+DeepMethylation rows of Table S4, were derived from titles and abstracts.
+
+### Correction 1 — INTERACT uses NO context features at all
+
+Table S4 said INTERACT's context input is "tissue-specific chromatin". That is
+false. Verbatim: *"The model takes a one-hot encoded DNA sequence of 2 kb as
+input, and the DNAm level of the CpG site centered in the DNA sequence as
+output."* INTERACT is **sequence-only**. Tissue specificity comes from
+training on tissue-specific methylation, not from chromatin inputs. My earlier
+exclusion reason — "needs brain-specific chromatin features" — was therefore
+also wrong.
+
+Its variant procedure is *in silico* mutagenesis: introduce the allele, pass
+both sequences, difference the predicted levels. **That is structurally
+identical to SilentMethyl's paired allelic scoring.** Code is public.
+
+The honest exclusion reason is different and narrower: INTERACT is pretrained
+on ~26 million CpG sites from 179 hippocampal WGBS samples, then fine-tuned on
+EPIC arrays for 21 samples per tissue (brain, blood, saliva, buccal — no
+breast). The paper shows pretraining materially helps. We have no breast WGBS
+corpus of that scale, so a faithful retrain is not available to us; an
+unpretrained retrain would compare against a knowingly weakened version.
+
+### Correction 2 — DeepMethylation's published target is BINARY, not continuous
+
+Table S4 said "continuous β", and `scripts/99` line 150 says the linear head is
+continuous "per the paper". Both misrepresent it. The published primary model
+predicts **methylation status as a probability** (AUROC 0.909); a regression
+variant is reported as a secondary extension, and the paper states that for
+variant effects *"the current DDM framework quantifies genetic effects as
+changes in predicted methylation probability"*, acknowledging this *"does not
+directly correspond to absolute changes in methylation levels"*.
+
+Our adaptation uses MSE on continuous β, which is a **departure from the
+published primary formulation**, not a reproduction of it. Fix the comment,
+the table, and the Table S5 caption.
+
+### Correction 3 — the nearby-CpG premise was wrong for all three
+
+No comparator takes neighbouring measured methylation as an input.
+DeepMethylation explicitly tested it: *"our model does not explicitly model
+neighboring CpG sites. Although incorporating features from the nearest CpG
+provided only marginal improvement."* Methven's second input is single-cell
+ATAC-seq, not methylation. INTERACT has no second input. **The
+data-disadvantage argument has no factual basis and must not be made.**
+
+### Verified comparator table (supersedes Table S4 as written)
+
+| method | sequence input | second input | target | tissue |
+|---|---|---|---|---|
+| SilentMethyl | 1,000 bp, CpG-centred | 7 tracks + 2 PhyloP + masks | cohort-median β, M, binary | breast epithelium |
+| INTERACT | 2 kb, CpG-centred, one-hot | **none** | per-sample bulk DNAm level, EPIC | brain, blood, saliva, buccal |
+| DeepMethylation | 414 bp, 207 per flank | tissue-specific epigenomic features | **binary methylation status (probability)**; regression secondary | multiple, incl. blood |
+| Methven | DNABERT-2 embeddings, positional cutting up to 100 kb | **single-cell ATAC-seq** | **meQTL direction + slope** | CD4+ T cells, monocytes |
+
+### The strongest argument, and it reverses the earlier framing
+
+**Methven is trained directly on meQTL slopes** — 244,491 cis-meQTLs, 50,190
+SNP–CpG pairs, supervised on direction and effect size. That is the exact
+quantity SilentMethyl is *evaluated* against zero-shot in GENOA and eGTEx.
+
+So a head-to-head on mQTL concordance would be unfair **to SilentMethyl, not
+to Methven**. Methven has seen the target; we have not. Say this plainly: it
+is non-defensive, it is checkable, and it explains why the comparison would be
+uninformative in either direction. Methven also requires personalised
+single-cell ATAC-seq for the samples being predicted, which does not exist for
+TCGA-BRCA breast epithelium — a genuine and specific data obstacle, unlike the
+nearby-CpG one.
+
+### Job 67 scope — DDM is reproducible, so extend it
+
+DeepMethylation's DDM is a plain forward-pass difference: *"we first introduced
+a variant allele in a given DNA sequence of 207 bp flanking a CpG site. Each
+sequence (with or without the introduced variant allele) was then passed to
+the trained DeepMethylation model... estimated by the difference of the
+predicted DNA methylation probability."* Nothing proprietary, no extra data.
+Code at https://github.com/wrli1215/DeepMethylation.
+
+**DONE.** `scripts/99 delta` implements it and `jobs/single_tissue/67` now runs
+it on both cohorts after training. Five geometry checks pass: variants at
+either base of the target CpG return None, a variant 208 bp out returns None,
+one at exactly 207 bp is scored with exactly one base changed across 414, a
+reference-base mismatch raises rather than silently skipping, and the central
+CpG is absent from both the reference and alternate inputs.
+
+**Coverage, measured in advance so the comparison is not discovered to be
+underpowered on the cluster.** The 207-bp reach excludes most pairs, but not
+most *significant* pairs:
+
+| cohort | scoreable pairs | of which significant | share of all significant |
+|---|---|---|---|
+| GENOA | 27,688 of 66,495 | 3,640 | 3,640 of 4,037 = 90% |
+| eGTEx | 32,157 of 76,893 | 449 | 449 of 466 = 96% |
+
+Every comparison against SilentMethyl must be restricted to these pairs.
+`ddm_summary.json` writes the counters so the restriction is auditable.
+
+The paper also reports a sequence-only DDM_seq variant, which maps onto our
+sequence-only tower and would make the comparison two-by-two; not implemented
+yet.
+
+---
+
 ## 8. State tracker
 
 States: `planned` → `coded` → `queued` (submitted to scheduler) →
@@ -573,22 +693,22 @@ States: `planned` → `coded` → `queued` (submitted to scheduler) →
 | R1.M3 order permutation | coded, queued; two-way verified | `gate_decomposition_r1/order_permutation/` | Results §3.5 (`\pending`) |
 | R1.M4 paired transfer deciles | planned — blocked on `data/` | — | — |
 | R1.m1 paired CIs, block key | written (block key); planned (table S1 CIs) | `paired_model_bootstrap/` | Methods §2.7 |
-| R1.m2 probe-body screen | planned — blocked on manifest | — | Methods §2.4 (`\pending`) |
+| R1.m2 probe-body screen | planned — **unblocked by `build_data.sh`**, which fetches the full HM450 manifest | — | Methods §2.4 (`\pending`) |
 | R1.m3 Do–Tycko β/M contrast | **verified** | `asm_validation_tycko/scale_contrast/` | Results §3.4, Table S7 |
 | R1.m4 attention score, perturbation | written (score); planned (perturbation) | — | Methods §2.2 |
 | R2.1 population-level target | written | — | Abstract; Methods §2.1 |
-| R2.2 citations | **decision needed** | — | Intro ¶2 (one added) |
+| R2.2 citations | **written** — all nine cited | — | Intro ¶2; bibliography |
 | R2.3 independent units | written | `revision_reanalysis/*_summary.json` | Results §3.3 ¶1, §3.4 ¶1 |
 | R2.4 balance diagnostics | **verified** | `matching_diagnostics/` | Methods §2.6, Results §3.3, Table S6 |
 | R2.5 order-dependence framing | written; pending verified order run | — | Results §3.5 ¶2 |
 | R2.6 STK11/NCOA2 caveats | written | — | Discussion ¶6 |
 | R2.7 stratification | verified | `revision_reanalysis/stratified_signed_concordance.csv` | — |
-| R3.1 comparator | coded, pilot verified; blocked on `data/` | `deepmethylation/selftest.json` | Discussion ¶7; Tables S4, S5 |
+| R3.1 comparator | coded, pilot verified; blocked on `data/`; **scope decision open, §7d** | `deepmethylation/selftest.json` | Discussion ¶7; Tables S4, S5 |
 | R3.2 precision at top ranks | written | `revision_reanalysis/precision_at_top_ranks.csv` | Results §3.6 ¶5 |
 | R3.3 matched genotype data | open pending inventory | — | — |
 | R3.4 fusion-mechanism ablation | coded, queued | `fusion_mechanism_ablation/` | Methods §2.2 (`\pending`) |
 | R3.5 extended matching | **verified** (script 98) | `matching_diagnostics/` | Methods §2.6, Results §3.3, Table S6 |
-| R3.6 candidate stability, tumours | coded (seeds); blocked (tumours) | `candidates_r1/` | Discussion ¶6 |
+| R3.6 candidate stability, tumours | seeds queued; **tumour half answered** — 16 of 20 candidates have one carrier, so no test is available; script 94 enforces this | `candidates/tumour_carriers/` | Discussion ¶6 |
 | R3.m1 abstract numbers | written | — | Abstract |
 | R3.m2 train-only imputation | written | — | Methods §2.1 |
 | R3.m3 threshold rationale | written | — | Methods §2.4 |

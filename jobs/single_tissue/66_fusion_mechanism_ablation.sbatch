@@ -51,7 +51,13 @@ VAL=data/datafiles_breast_epithelium/val.csv
 TOWERS=checkpoints_journal/seed${SEED}
 OUT=checkpoints_revision/fusion_${MODE}_seed${SEED}
 RESULTS=$ABL/fusion_mechanism_ablation/${MODE}/seed${SEED}
+# Per-task stamp: a single shared stamp file would race across the nine
+# concurrent array tasks. OUT and RESULTS both carry MODE and SEED, so the
+# tasks already write to disjoint paths; this guards against writes landing
+# outside results/journal/ablation_breast_epithelium altogether.
+STAMP=logs/single_tissue/stamp_66_${SLURM_ARRAY_JOB_ID:-$SLURM_JOB_ID}_${SLURM_ARRAY_TASK_ID}
 
+stamp_start "$STAMP"
 require_cuda
 
 for f in "${TRAIN}" "${VAL}" \
@@ -87,3 +93,5 @@ echo "[*] compare against the published gated numbers in table S1:"
 echo "    gated seed 42 is the fusion row of"
 echo "    $ABL/seed42/fusion/ ; this run is ${RESULTS}"
 echo "=== fusion ablation ${MODE} done $(date -u +%FT%TZ) ==="
+
+check_no_clobber "$STAMP"

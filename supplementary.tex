@@ -122,16 +122,16 @@ Method & Sequence input & Context input & Target & Status here\\
 SilentMethyl & 1,000 bp, CpG centered & 7 reference tracks, 2 PhyloP, masks & cohort-median $\beta$, $M$, binary & this work\\
 CpGenie & 1,001 bp & none & methylation level & retrained on our splits\\
 DeepCpG (DNA) & 1,001 bp & none & single-cell binary & retrained on our splits\\
-DeepMethylation & 414 bp, central CpG removed & own annotation features & continuous $\beta$ & architecture reimplemented, feature matched; original annotation features not reproducible here\\
-INTERACT & local window & tissue-specific chromatin & methylation level & not retrained; published training data and tissue definition differ\\
-Methven & pretrained DNA language model & single-cell resolution & non-coding mutation effect & not retrained; different task formulation and training corpus\\
+DeepMethylation & 414 bp, central CpG removed & own annotation features & binary methylation status (probability); regression secondary & architecture reimplemented, feature matched; our adaptation regresses continuous $\beta$, a departure from the published primary formulation\\
+INTERACT & 2{,}000 bp, CpG centered & none; sequence only & per-sample bulk methylation level (EPIC) & not retrained; pretraining uses $\sim$26 M WGBS CpGs in matched tissue, unavailable for breast\\
+Methven & DNABERT-2 embeddings, up to 100 kb & single-cell ATAC-seq & mQTL effect direction and slope & not retrained; supervised directly on mQTL slopes and requires matched single-cell ATAC-seq\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[H]
 \centering
-\caption{\textbf{Adapted DeepMethylation baseline.} The published input geometry is preserved: 414 bases, 207 per flank, with the central CpG dinucleotide removed so the model cannot read the CpG it predicts. Training uses our chromosome-held-out splits and our cohort-median targets, and the annotation branch receives our 18-dimensional context vector rather than the original study's features. This is therefore a feature-matched adaptation, and any difference from SilentMethyl confounds architecture with features; hyperparameters other than input geometry were not tuned, so a loss against SilentMethyl is weaker evidence than a win. No claim is made about the published weights, whose training chromosomes include our test chromosomes 8 and 9.}
+\caption{\textbf{Adapted DeepMethylation baseline.} The published input geometry is preserved: 414 bases, 207 per flank, with the central CpG dinucleotide removed so the model cannot read the CpG it predicts. Training uses our chromosome-held-out splits and our cohort-median targets, and the annotation branch receives our 18-dimensional context vector rather than the original study's features. Our adaptation also regresses continuous $\beta$, whereas the published primary model predicts methylation status as a probability and reports regression only as a secondary extension; this is a departure from the published formulation, not a reproduction of it. This is therefore a feature-matched adaptation, and any difference from SilentMethyl confounds architecture with features; hyperparameters other than input geometry were not tuned, so a loss against SilentMethyl is weaker evidence than a win. No claim is made about the published weights, whose training chromosomes include our test chromosomes 8 and 9.}
 \label{tab:s5}
 \footnotesize
 \begin{tabular}{lccc}

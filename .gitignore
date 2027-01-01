@@ -236,3 +236,4 @@ package-lock.json
 !results/journal/ablation_breast_epithelium/revision_reanalysis/*.csv
 !results/journal/ablation_breast_epithelium/matching_diagnostics/*.csv
 !results/journal/asm_validation_tycko/scale_contrast/*.csv
+!results/journal/ablation_breast_epithelium/candidates/tumour_carriers/**/*.csv

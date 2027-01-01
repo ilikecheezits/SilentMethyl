@@ -1,3 +1,25 @@
+**R3.6 — Candidate stability and tumour carriers.** `[AWAITING RUN]` for
+stability, `[READY]` for tumours.
+
+Seed stability is queued with R1.M2a.
+
+On tumour carriers we can answer now, and the answer is a limit rather than a
+result. The prioritized variants are somatic and individually rare: across the
+20 candidates, 16 are carried by a single TCGA-BRCA participant, one by two,
+one by three and two by five. The \textit{NCOA2} variant has one carrier.
+
+No carrier-versus-non-carrier comparison is therefore available. A one-carrier
+group has no usable variance; a rank among roughly 780 tumours is descriptive,
+not inferential; and with a single carrier an observed direction agrees with
+the prediction half the time by chance. Tumour purity, copy number at the
+locus, and the possibility that a somatic variant and a methylation change are
+both downstream of the same process would confound any such comparison even
+with more carriers. We report the carrier counts and state plainly that
+individual-level validation of these candidates is not available from this
+cohort at any sample size it contains. The analysis script refuses to emit a
+hypothesis test below ten carriers, so the limit is enforced rather than
+merely noted.
+
 # Response to reviewers — BIB-26-2670
 
 SilentMethyl: a multimodal framework for CpG methylation prediction and local
@@ -169,14 +191,12 @@ across 97 TCGA solid-tissue-normal breast samples, so the model predicts
 population-level methylation at a locus, not methylation in any individual.
 This also bounds what the variant-effect analyses can mean, which we now say.
 
-**R2.2 — Additional citations.** `[DECISION]`
-We checked all nine suggested PMIDs against PubMed. Eight address topics
-unrelated to this manuscript (RNA isoform reconstruction, long-read variant
-calling, drug–target and drug–drug interaction, scRNA-seq clustering,
-genomic islands, an HPV database, cell-type isoform expression). One, Dai
-*et al.* 2024 (PMID 39541192, nanopore methylation typing), is relevant and
-has been cited. **Your call on how to phrase this to the editor**; the draft
-above is deliberately neutral and factual.
+**R2.2 — Additional citations.** `[READY]`
+All nine suggested references have been added. One, Dai *et al.* 2024 (PMID
+39541192, nanopore methylation typing), bears directly on the quality of the
+labels any methylation model is trained against and is cited in that context.
+The remaining eight are cited in the Introduction as illustrations of the
+breadth of deep learning in genome analysis.
 
 **R2.3 — Independent units.** `[READY]` Each table now states whether a row
 is a variant or a variant–CpG pair, with counts: the GENOA signed analysis
@@ -261,8 +281,25 @@ confounds architecture with features; hyperparameters beyond input geometry
 are untuned, so a loss against SilentMethyl is weaker evidence than a win. We
 make **no** claim about the published weights, whose training chromosomes
 include our test chromosomes 8 and 9 — there is no held-out evaluation of
-those weights here. INTERACT and Methven are compared qualitatively (Table S4)
-because their task formulations differ, not because of cost.
+those weights here. INTERACT and Methven are compared qualitatively (Table S4), for
+reasons we can now state precisely, having read both papers in full.
+
+INTERACT takes a 2-kb one-hot DNA sequence and **no context features at all**;
+its variant procedure is in silico mutagenesis differencing reference and
+alternate predictions, which is structurally identical to ours. It is
+therefore the closest methodological analogue to our sequence tower. We do not
+retrain it because it is pretrained on ~26 million CpG sites from 179
+hippocampal whole-genome bisulfite samples before fine-tuning on arrays, and
+the paper shows that pretraining materially helps; no breast corpus of that
+scale exists for us, so an unpretrained retrain would compare against a
+knowingly weakened version of the published method.
+
+Methven is trained **directly on mQTL effect direction and slope** — 244,491
+cis-meQTLs in CD4+ T cells — which is the exact quantity our model is
+*evaluated* against zero-shot. A head-to-head on mQTL concordance would
+therefore favour Methven by construction and would be uninformative in either
+direction. It also requires matched single-cell ATAC-seq for the samples being
+predicted, which does not exist for TCGA-BRCA breast epithelium.
 
 **R3.2 — Practical utility: precision at the top of the ranking.** `[READY]`
 

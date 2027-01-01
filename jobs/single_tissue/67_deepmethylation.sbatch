@@ -72,17 +72,58 @@ $PY -u scripts/99_deepmethylation_baseline.py train \
     --device cuda
 
 echo "--- scoring, paired against our fusion predictions on common probes ---"
+# --compare-to is guarded: script 99 reads it with pd.read_csv and a missing
+# file would raise an unhandled FileNotFoundError, which under `set -e` would
+# abort the job BEFORE the DDM step below. The paired comparison is the
+# optional part; the DDM scoring is the part reviewer 3 actually asked for.
+COMPARE=""
+if [ -s "$ABL/seed${SEED}/fusion/predictions.csv" ]; then
+  COMPARE="--compare-to $ABL/seed${SEED}/fusion/predictions.csv"
+else
+  echo "WARN: $ABL/seed${SEED}/fusion/predictions.csv absent; skipping the" >&2
+  echo "      paired comparison. Re-run 13_test_model.py to produce it." >&2
+fi
 $PY -u scripts/99_deepmethylation_baseline.py score \
     --test-path "$DATA/test.csv" \
     --weights-path "$OUT/best_weights.pth" \
-    --compare-to "$ABL/seed${SEED}/fusion/predictions.csv" \
+    $COMPARE \
     --output-dir "$RESULTS" \
     --device cuda
+
+echo "--- DDM variant scoring: the contested task, not just baseline accuracy ---"
+# DeepMethylation's published variant module (Delta DeepMethylation) is a
+# forward-pass difference between the reference and alternate allele, which is
+# structurally the same procedure SilentMethyl uses. Scoring it on the SAME
+# external pairs turns R3.1 from a baseline-accuracy footnote into a modern
+# head-to-head on variant effects.
+#
+# Coverage limit, measured in advance from the exported tables: the published
+# input reaches only 207 bp either side of the CpG, so of 66,495 GENOA pairs
+# 27,688 are scoreable (3,640 of them significant), and of 76,893 eGTEx pairs
+# 32,157 (449 significant). That is ~90% of GENOA's significant pairs, so the
+# comparison is well powered -- but every comparison against SilentMethyl MUST
+# be restricted to the pairs both models can score. ddm_summary.json records
+# the counters.
+for COHORT in genoa egtex; do
+  PAIRS=data/${COHORT}_scoring_input.csv
+  if [ ! -s "$PAIRS" ]; then
+    echo "WARN: $PAIRS absent; skipping ${COHORT} DDM scoring" >&2
+    continue
+  fi
+  $PY -u scripts/99_deepmethylation_baseline.py delta \
+      --pairs-path "$PAIRS" \
+      --probe-source "$DATA/test.csv" \
+      --weights-path "$OUT/best_weights.pth" \
+      --output-dir "$RESULTS/ddm_${COHORT}" \
+      --device cuda
+done
 
 check_no_clobber "$STAMP"
 echo "[*] key outputs:"
 echo "    $RESULTS/test_metrics.json      (beta MAE, RMSE, thresholded AUROC)"
 echo "    $RESULTS/paired_comparison.json (paired on identical probes)"
+echo "    $RESULTS/ddm_{genoa,egtex}/ddm_pair_scores.csv  (variant effects)"
+echo "    $RESULTS/ddm_{genoa,egtex}/ddm_summary.json      (coverage counters)"
 echo "[*] if this seed looks informative, run seeds 43 and 44 with SEED=43/44"
 echo "    before quoting any ordering against the gated model: one seed cannot"
 echo "    be compared against a three-seed mean."
