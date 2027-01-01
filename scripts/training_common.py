@@ -307,8 +307,16 @@ class FusionModel(nn.Module):
         local_dir: str = "./dnabert2_local",
     ) -> None:
         super().__init__()
-        if fusion_mode not in {"gated", "concat"}:
-            raise ValueError("fusion_mode must be 'gated' or 'concat'")
+        # gated  : the published model, two sigmoid gates per example
+        # concat : the two representations concatenated, then the MLP head
+        # mean   : parameter-free average of the two representations
+        # scalar : one learned scalar mixing weight, shared by every example
+        # The last three are the simpler combiners reviewer 3 asks the gated
+        # mechanism to be compared against. Only "gated" produces gate
+        # diagnostics, so the decomposition analyses apply to it alone.
+        if fusion_mode not in {"gated", "concat", "mean", "scalar"}:
+            raise ValueError(
+                "fusion_mode must be 'gated', 'concat', 'mean' or 'scalar'")
         self.fusion_mode = fusion_mode
         self.sequence_encoder = SequenceEncoder(model_path, local_dir)
         hidden_size = self.sequence_encoder.hidden_size
@@ -324,6 +332,13 @@ class FusionModel(nn.Module):
                 nn.Linear(128, 2),
                 nn.Sigmoid(),
             )
+            head_dim = hidden_size
+        elif fusion_mode == "scalar":
+            # One logit, so the mixing weight is example independent. Starts at
+            # zero, i.e. an equal mix, so the fit has to move it.
+            self.mix_logit = nn.Parameter(torch.zeros(1))
+            head_dim = hidden_size
+        elif fusion_mode == "mean":
             head_dim = hidden_size
         else:
             head_dim = hidden_size * 2
@@ -345,6 +360,18 @@ class FusionModel(nn.Module):
             gates = self.gate_network(joined)
             fused = dna * gates[:, 0:1] + epi * gates[:, 1:2]
             class_logits, m_pred = self.heads(fused)
+            return class_logits, m_pred, gates
+
+        if self.fusion_mode in {"mean", "scalar"}:
+            if self.fusion_mode == "mean":
+                weight = torch.full((1,), 0.5, device=dna.device, dtype=dna.dtype)
+            else:
+                weight = torch.sigmoid(self.mix_logit).to(dna.dtype)
+            fused = dna * weight + epi * (1.0 - weight)
+            class_logits, m_pred = self.heads(fused)
+            # Reported in the gate slot so downstream code can read one
+            # mixing weight per example without a special case.
+            gates = torch.cat([weight, 1.0 - weight]).expand(dna.shape[0], 2)
             return class_logits, m_pred, gates
 
         class_logits, m_pred = self.heads(joined)

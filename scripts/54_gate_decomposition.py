@@ -194,6 +194,30 @@ def run_instrument(args: argparse.Namespace) -> int:
             m_alt_gateEpiR = head_of(fused_alt_gateEpiR)
             strand_m[strand] = (m_ref, m_alt)
 
+            # All eight vertices of the swap lattice, so the decomposition can
+            # be re-ordered after the fact (reviewer 1 major 3, reviewer 2
+            # point 5, reviewer 3 major 4). A vertex is named M_V<d><gd><gc>,
+            # each digit 1 if that piece has been moved from REF to ALT. The
+            # five vertices above are the ones the single fixed order needs;
+            # the three below complete the lattice, and cost three extra head
+            # evaluations on tensors already in memory -- no extra DNABERT
+            # forward pass. The context VECTOR is epi_r at every vertex: REF
+            # and ALT share one reference context by construction, so only the
+            # context GATE can move.
+            fused_v010 = dna_r * g_a[:, 0:1] + epi_r * g_r[:, 1:2]
+            fused_v001 = dna_r * g_r[:, 0:1] + epi_r * g_a[:, 1:2]
+            fused_v101 = dna_a * g_r[:, 0:1] + epi_r * g_a[:, 1:2]
+            vertices = {
+                "000": m_ref,                      # REF
+                "100": m_alt_gateR,                # sequence moved
+                "010": head_of(fused_v010),        # sequence gate moved
+                "001": head_of(fused_v001),        # context gate moved
+                "110": m_alt_gateEpiR,             # sequence + sequence gate
+                "101": head_of(fused_v101),        # sequence + context gate
+                "011": m_ref_gateA,                # both gates
+                "111": m_alt,                      # ALT
+            }
+
             contrib_r = epi_r * g_r[:, 1:2]
             contrib_a = epi_a * g_a[:, 1:2]
             contrib_identical = (contrib_r == contrib_a).all(dim=1).numpy()
@@ -221,6 +245,8 @@ def run_instrument(args: argparse.Namespace) -> int:
             out[f"M_ALT_GateEpiREF_{p}"] = m_alt_gateEpiR.numpy()
             out[f"Delta_M_Gate_gdna_{p}"] = (m_alt_gateEpiR - m_alt_gateR).numpy()
             out[f"Delta_M_Gate_gepi_{p}"] = (m_alt - m_alt_gateEpiR).numpy()
+            for code, value in vertices.items():
+                out[f"M_V{code}_{p}"] = value.numpy()
             out[f"DNA_L2_Diff_{p}"] = (dna_a - dna_r).norm(dim=1).numpy()
 
         m_ref_avg = (strand_m["FWD"][0] + strand_m["RC"][0]) / 2.0
@@ -237,6 +263,9 @@ def run_instrument(args: argparse.Namespace) -> int:
             out[f"{name}_RC_Avg"] = (out[f"{name}_FWD"] + out[f"{name}_RC"]) / 2.0
         for name in ("Gate_DNA_REF", "Gate_EPI_REF", "Gate_DNA_ALT", "Gate_EPI_ALT"):
             out[f"{name}_RC_Avg"] = (out[f"{name}_FWD"] + out[f"{name}_RC"]) / 2.0
+        for code in ("000", "100", "010", "001", "110", "101", "011", "111"):
+            out[f"M_V{code}_RC_Avg"] = (out[f"M_V{code}_FWD"]
+                                        + out[f"M_V{code}_RC"]) / 2.0
         frames.append(out)
 
     scored = pd.concat(frames, ignore_index=True)

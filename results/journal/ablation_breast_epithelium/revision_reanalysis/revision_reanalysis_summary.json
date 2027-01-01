@@ -1,0 +1,228 @@
+{
+  "analysis": "revision reanalyses of scored external pairs",
+  "bootstrap": {
+    "draws": 500,
+    "unit": "1-Mb block keyed on the CpG coordinate (cpg_chr, cpg_pos_hg38 // 1e6); a variant across a block boundary from its CpG travels with the CpG"
+  },
+  "interpretation": "concordance with published association statistics, not experimental validation",
+  "inventory": {
+    "egtex_fusion": {
+      "all_scored_pairs": {
+        "blocks_1mb": 251,
+        "chromosomes": 2,
+        "cpgs": 20634,
+        "genes": 0,
+        "pairs": 76893,
+        "variants": 44544
+      },
+      "by_cpg_class": {
+        "cpg_neutral": {
+          "blocks_1mb": 248,
+          "chromosomes": 2,
+          "cpgs": 18419,
+          "genes": 0,
+          "pairs": 47991,
+          "variants": 28174
+        },
+        "creates_nearby_cpg": {
+          "blocks_1mb": 239,
+          "chromosomes": 2,
+          "cpgs": 8251,
+          "genes": 0,
+          "pairs": 11366,
+          "variants": 6651
+        },
+        "destroys_nearby_cpg": {
+          "blocks_1mb": 244,
+          "chromosomes": 2,
+          "cpgs": 10919,
+          "genes": 0,
+          "pairs": 17536,
+          "variants": 9719
+        }
+      },
+      "cpg_neutral_pairs": {
+        "blocks_1mb": 248,
+        "chromosomes": 2,
+        "cpgs": 18419,
+        "genes": 0,
+        "pairs": 47991,
+        "variants": 28174
+      },
+      "significant_cpg_neutral": {
+        "blocks_1mb": 85,
+        "chromosomes": 2,
+        "cpgs": 243,
+        "genes": 0,
+        "pairs": 418,
+        "variants": 355
+      }
+    },
+    "egtex_sequence": {
+      "all_scored_pairs": {
+        "blocks_1mb": 251,
+        "chromosomes": 2,
+        "cpgs": 20634,
+        "genes": 0,
+        "pairs": 76893,
+        "variants": 44544
+      },
+      "by_cpg_class": {
+        "cpg_neutral": {
+          "blocks_1mb": 248,
+          "chromosomes": 2,
+          "cpgs": 18419,
+          "genes": 0,
+          "pairs": 47991,
+          "variants": 28174
+        },
+        "creates_nearby_cpg": {
+          "blocks_1mb": 239,
+          "chromosomes": 2,
+          "cpgs": 8251,
+          "genes": 0,
+          "pairs": 11366,
+          "variants": 6651
+        },
+        "destroys_nearby_cpg": {
+          "blocks_1mb": 244,
+          "chromosomes": 2,
+          "cpgs": 10919,
+          "genes": 0,
+          "pairs": 17536,
+          "variants": 9719
+        }
+      },
+      "cpg_neutral_pairs": {
+        "blocks_1mb": 248,
+        "chromosomes": 2,
+        "cpgs": 18419,
+        "genes": 0,
+        "pairs": 47991,
+        "variants": 28174
+      },
+      "significant_cpg_neutral": {
+        "blocks_1mb": 85,
+        "chromosomes": 2,
+        "cpgs": 243,
+        "genes": 0,
+        "pairs": 418,
+        "variants": 355
+      }
+    },
+    "genoa_fusion": {
+      "all_scored_pairs": {
+        "blocks_1mb": 251,
+        "chromosomes": 2,
+        "cpgs": 19081,
+        "genes": 0,
+        "pairs": 66495,
+        "variants": 39657
+      },
+      "by_cpg_class": {
+        "cpg_neutral": {
+          "blocks_1mb": 251,
+          "chromosomes": 2,
+          "cpgs": 16687,
+          "genes": 0,
+          "pairs": 42866,
+          "variants": 26048
+        },
+        "creates_nearby_cpg": {
+          "blocks_1mb": 244,
+          "chromosomes": 2,
+          "cpgs": 6734,
+          "genes": 0,
+          "pairs": 8813,
+          "variants": 5331
+        },
+        "destroys_nearby_cpg": {
+          "blocks_1mb": 245,
+          "chromosomes": 2,
+          "cpgs": 9660,
+          "genes": 0,
+          "pairs": 14816,
+          "variants": 8278
+        }
+      },
+      "cpg_neutral_pairs": {
+        "blocks_1mb": 251,
+        "chromosomes": 2,
+        "cpgs": 16687,
+        "genes": 0,
+        "pairs": 42866,
+        "variants": 26048
+      },
+      "significant_cpg_neutral": {
+        "blocks_1mb": 230,
+        "chromosomes": 2,
+        "cpgs": 2304,
+        "genes": 0,
+        "pairs": 4037,
+        "variants": 3350
+      }
+    },
+    "genoa_sequence": {
+      "all_scored_pairs": {
+        "blocks_1mb": 251,
+        "chromosomes": 2,
+        "cpgs": 19081,
+        "genes": 0,
+        "pairs": 66495,
+        "variants": 39657
+      },
+      "by_cpg_class": {
+        "cpg_neutral": {
+          "blocks_1mb": 251,
+          "chromosomes": 2,
+          "cpgs": 16687,
+          "genes": 0,
+          "pairs": 42866,
+          "variants": 26048
+        },
+        "creates_nearby_cpg": {
+          "blocks_1mb": 244,
+          "chromosomes": 2,
+          "cpgs": 6734,
+          "genes": 0,
+          "pairs": 8813,
+          "variants": 5331
+        },
+        "destroys_nearby_cpg": {
+          "blocks_1mb": 245,
+          "chromosomes": 2,
+          "cpgs": 9660,
+          "genes": 0,
+          "pairs": 14816,
+          "variants": 8278
+        }
+      },
+      "cpg_neutral_pairs": {
+        "blocks_1mb": 251,
+        "chromosomes": 2,
+        "cpgs": 16687,
+        "genes": 0,
+        "pairs": 42866,
+        "variants": 26048
+      },
+      "significant_cpg_neutral": {
+        "blocks_1mb": 230,
+        "chromosomes": 2,
+        "cpgs": 2304,
+        "genes": 0,
+        "pairs": 4037,
+        "variants": 3350
+      }
+    }
+  },
+  "reviewer_items": [
+    "R1.M1b",
+    "R1.M1c",
+    "R1.M2b",
+    "R2.3",
+    "R2.7",
+    "R3.2"
+  ],
+  "scales": "every concordance metric is reported on both the beta and the M scale, named in the metric column",
+  "seed_handling": "seed_ensemble averages the predicted effects across seeds; per-seed rows are reported alongside"
+}

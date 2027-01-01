@@ -1,0 +1,15 @@
+{
+  "analysis": "Do & Tycko scale contrast, sign flips and ties",
+  "block_size_bp": 1000000,
+  "bootstrap_draws": 2000,
+  "notes": [
+    "direction concordance is agreement with the sign of the measured ALT-REF difference on ASM SNPs only; it is not ASM detection, which is the separate E1 analysis",
+    "MEASURED CAUSE of scale sign disagreement: it arises entirely from strand averaging, not from clipping. Across the 15,195 scored pairs, sign disagreement between the beta and M scales occurs in 0 of the 9,910 pairs whose forward and reverse-complement predictions agree in sign, and in 267 of the 5,285 pairs whose strands disagree. In the latter the averaged effect is near zero -- median absolute predicted beta change 2.1e-04, against 3.5e-03 where the scales agree -- so the scale decides the sign only where the model itself is indecisive and the effect is negligible.",
+    "the published convention scores ties as misses, which is conservative; all three conventions are reported"
+  ],
+  "published_scale": "M",
+  "published_tie_convention": "miss (a tie scores as a non-match)",
+  "reviewer_items": [
+    "R1.m3"
+  ]
+}

@@ -1,0 +1,607 @@
+{
+  "analysis": "matched-control diagnostics and extended matching",
+  "calipers": {
+    "baseline_beta": 0.1,
+    "distance_bp": 10.0,
+    "gc_content": 0.05,
+    "maf": 0.05
+  },
+  "caveats": [
+    "matching on observed covariates cannot rule out confounding by unmeasured variables",
+    "matching on the model's own predicted baseline beta partially conditions on the quantity being evaluated and is a sensitivity analysis only",
+    "association significance is a proxy for a causal methylation effect",
+    "precision and prevalence from a matched set do not transfer to the unmatched cohort"
+  ],
+  "covariate_availability": {
+    "egtex_fusion": {
+      "baseline_beta_observed": 47991,
+      "baseline_beta_predicted": 47991,
+      "distance_bp": 47991,
+      "gc_content": 0,
+      "maf": 47991,
+      "pairs": 47991,
+      "significant": 418
+    },
+    "egtex_sequence": {
+      "baseline_beta_observed": 47991,
+      "baseline_beta_predicted": 47991,
+      "distance_bp": 47991,
+      "gc_content": 0,
+      "maf": 47991,
+      "pairs": 47991,
+      "significant": 418
+    },
+    "genoa_fusion": {
+      "baseline_beta_observed": 42866,
+      "baseline_beta_predicted": 42866,
+      "distance_bp": 42866,
+      "gc_content": 0,
+      "maf": 42866,
+      "pairs": 42866,
+      "significant": 4037
+    },
+    "genoa_sequence": {
+      "baseline_beta_observed": 42866,
+      "baseline_beta_predicted": 42866,
+      "distance_bp": 42866,
+      "gc_content": 0,
+      "maf": 42866,
+      "pairs": 42866,
+      "significant": 4037
+    }
+  },
+  "exact_covariates": [
+    "substitution",
+    "cgi_position"
+  ],
+  "matching_diagnostics": {
+    "egtex_fusion::distance_maf": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf"
+      ],
+      "distinct_controls_used": 418,
+      "exact_covariates": [],
+      "matched_pairs": 418,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_fusion::distance_maf_substitution": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution"
+      ],
+      "distinct_controls_used": 418,
+      "exact_covariates": [
+        "substitution"
+      ],
+      "matched_pairs": 418,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_fusion::distance_maf_substitution_cgi": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9952153110047847,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position"
+      ],
+      "distinct_controls_used": 416,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 416,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 2,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_fusion::distance_only": {
+      "caliper_covariates": {
+        "distance_bp": 10.0
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp"
+      ],
+      "distinct_controls_used": 418,
+      "exact_covariates": [],
+      "matched_pairs": 418,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_fusion::full_with_predicted_beta": {
+      "caliper_covariates": {
+        "baseline_beta_predicted": null,
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9952153110047847,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position",
+        "baseline_beta_predicted"
+      ],
+      "distinct_controls_used": 416,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 416,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 2,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_sequence::distance_maf": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf"
+      ],
+      "distinct_controls_used": 418,
+      "exact_covariates": [],
+      "matched_pairs": 418,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_sequence::distance_maf_substitution": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution"
+      ],
+      "distinct_controls_used": 418,
+      "exact_covariates": [
+        "substitution"
+      ],
+      "matched_pairs": 418,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_sequence::distance_maf_substitution_cgi": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9952153110047847,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position"
+      ],
+      "distinct_controls_used": 416,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 416,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 2,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_sequence::distance_only": {
+      "caliper_covariates": {
+        "distance_bp": 10.0
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp"
+      ],
+      "distinct_controls_used": 418,
+      "exact_covariates": [],
+      "matched_pairs": 418,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "egtex_sequence::full_with_predicted_beta": {
+      "caliper_covariates": {
+        "baseline_beta_predicted": null,
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9952153110047847,
+      "control_pool": 47573,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position",
+        "baseline_beta_predicted"
+      ],
+      "distinct_controls_used": 416,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 416,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 418,
+      "significant_total": 418,
+      "unmatched_no_caliper_match": 2,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_fusion::distance_maf": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9997522913054249,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf"
+      ],
+      "distinct_controls_used": 4036,
+      "exact_covariates": [],
+      "matched_pairs": 4036,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 1,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_fusion::distance_maf_substitution": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9992568739162745,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution"
+      ],
+      "distinct_controls_used": 4034,
+      "exact_covariates": [
+        "substitution"
+      ],
+      "matched_pairs": 4034,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 3,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_fusion::distance_maf_substitution_cgi": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9789447609611097,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position"
+      ],
+      "distinct_controls_used": 3952,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 3952,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 85,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_fusion::distance_only": {
+      "caliper_covariates": {
+        "distance_bp": 10.0
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp"
+      ],
+      "distinct_controls_used": 4037,
+      "exact_covariates": [],
+      "matched_pairs": 4037,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_fusion::full_with_predicted_beta": {
+      "caliper_covariates": {
+        "baseline_beta_predicted": null,
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9794401783502601,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position",
+        "baseline_beta_predicted"
+      ],
+      "distinct_controls_used": 3954,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 3954,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 83,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_sequence::distance_maf": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9995045826108496,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf"
+      ],
+      "distinct_controls_used": 4035,
+      "exact_covariates": [],
+      "matched_pairs": 4035,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 2,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_sequence::distance_maf_substitution": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9990091652216992,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution"
+      ],
+      "distinct_controls_used": 4033,
+      "exact_covariates": [
+        "substitution"
+      ],
+      "matched_pairs": 4033,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 4,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_sequence::distance_maf_substitution_cgi": {
+      "caliper_covariates": {
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9799355957394105,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position"
+      ],
+      "distinct_controls_used": 3956,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 3956,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 81,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_sequence::distance_only": {
+      "caliper_covariates": {
+        "distance_bp": 10.0
+      },
+      "common_support_fraction": 1.0,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp"
+      ],
+      "distinct_controls_used": 4037,
+      "exact_covariates": [],
+      "matched_pairs": 4037,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 0,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    },
+    "genoa_sequence::full_with_predicted_beta": {
+      "caliper_covariates": {
+        "baseline_beta_predicted": null,
+        "distance_bp": 10.0,
+        "maf": 0.05
+      },
+      "common_support_fraction": 0.9789447609611097,
+      "control_pool": 38829,
+      "control_reuse_max": 1,
+      "control_reuse_mean": 1.0,
+      "covariates": [
+        "distance_bp",
+        "maf",
+        "substitution",
+        "cgi_position",
+        "baseline_beta_predicted"
+      ],
+      "distinct_controls_used": 3952,
+      "exact_covariates": [
+        "substitution",
+        "cgi_position"
+      ],
+      "matched_pairs": 3952,
+      "significant_dropped_for_missing_covariates": 0,
+      "significant_eligible_after_missingness": 4037,
+      "significant_total": 4037,
+      "unmatched_no_caliper_match": 85,
+      "unmatched_no_exact_stratum": 0,
+      "with_replacement": false
+    }
+  },
+  "reviewer_items": [
+    "R2.4",
+    "R3.5"
+  ],
+  "schemes": {
+    "distance_maf": [
+      "distance_bp",
+      "maf"
+    ],
+    "distance_maf_substitution": [
+      "distance_bp",
+      "maf",
+      "substitution"
+    ],
+    "distance_maf_substitution_cgi": [
+      "distance_bp",
+      "maf",
+      "substitution",
+      "cgi_position"
+    ],
+    "distance_only": [
+      "distance_bp"
+    ],
+    "full_with_predicted_beta": [
+      "distance_bp",
+      "maf",
+      "substitution",
+      "cgi_position",
+      "baseline_beta_predicted"
+    ]
+  },
+  "unavailable_covariates": {
+    "baseline_beta_observed": "TCGA breast cohort median, correct tissue for eGTEx breast but NOT for GENOA whole blood, and only for probes in our test split",
+    "gc_content": "needs reference sequence per pair; hg38 is not in the cluster export. Supply --sequence-composition-csv after rebuilding data/.",
+    "ld_and_finemapping": "not present in the exported cohort statistics; the lead-mQTL subset is the closest available high-confidence set"
+  }
+}

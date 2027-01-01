@@ -330,6 +330,19 @@ def main():
     parser.add_argument("--save_dir", required=True)
     parser.add_argument("--model_path", default="zhihan1996/DNABERT-2-117M")
     parser.add_argument("--local_model_dir", default="./dnabert2_local")
+    parser.add_argument(
+        "--fusion_mode",
+        choices=("gated", "concat", "mean", "scalar"),
+        default="gated",
+        help=(
+            "How the two frozen representations are combined. 'gated' is the "
+            "published model; 'concat' (concatenate, then the MLP head), "
+            "'mean' (parameter-free average) and 'scalar' (one learned mixing "
+            "weight) are the simpler combiners used for the fusion-mechanism "
+            "ablation. Use a different --save_dir for each mode: the "
+            "checkpoints are not interchangeable."
+        ),
+    )
     parser.add_argument("--batch_size", type=int, default=4)
     parser.add_argument("--grad_accum_steps", type=int, default=8)
     parser.add_argument("--epochs", type=int, default=10)
@@ -428,7 +441,7 @@ def main():
 
     model = FusionModel(
         args.model_path,
-        fusion_mode="gated",
+        fusion_mode=args.fusion_mode,
         tabular_dim=9,
         local_dir=args.local_model_dir,
     )
@@ -649,7 +662,7 @@ def main():
                 "global_step": global_step,
                 "seed": args.seed,
                 "rc_probability": args.rc_probability,
-                "fusion_mode": "gated",
+                "fusion_mode": args.fusion_mode,
                 "last_val_metrics": metrics,
             },
             latest_path,

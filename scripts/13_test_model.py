@@ -234,7 +234,7 @@ def build_model(arm: str, args):
         return SequenceOnlyModel(args.model_path, args.local_model_dir)
     return FusionModel(
         args.model_path,
-        fusion_mode="gated",
+        fusion_mode=getattr(args, "fusion_mode", "gated"),
         tabular_dim=9,
         local_dir=args.local_model_dir,
     )
@@ -252,6 +252,17 @@ def main():
                         help="default: results/journal/seed<SEED>/<MODEL>")
     parser.add_argument("--model_path", default="zhihan1996/DNABERT-2-117M")
     parser.add_argument("--local_model_dir", default="./dnabert2_local")
+    parser.add_argument(
+        "--fusion_mode",
+        choices=("gated", "concat", "mean", "scalar"),
+        default="gated",
+        help=(
+            "Combiner the checkpoint was trained with. Leave at 'gated' for "
+            "the published models; the others exist for the fusion-mechanism "
+            "ablation. A mismatch fails at load time, because key matching is "
+            "strict."
+        ),
+    )
     parser.add_argument("--batch_size", type=int, default=None,
                         help="default: 512 for epi, 16 for sequence and fusion")
     parser.add_argument("--window_size", type=int, default=1000,

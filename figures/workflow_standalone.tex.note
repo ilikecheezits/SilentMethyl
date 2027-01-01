@@ -1,0 +1,22 @@
+Build:  pdflatex workflow_standalone.tex   (run from figures/)
+Output: workflow_standalone.pdf, the legible-type candidate for Figure 1.
+A copy of the current build is committed as fig1_tikz_candidate.pdf.
+
+Why this exists (reviewer 3, minor 4: Figure 1 labels are hard to read).
+The shipped fig1.pdf is a 1440x810 pt export from an external design tool.
+No editable source and no source data for it exist in this repository. At
+\textwidth (523 pt) it is scaled by 0.363, so its two most common label sizes,
+12.0 pt (88 labels) and 13.3 pt (75 labels), render at 4.4 and 4.8 pt, and its
+smallest render at 2.6 pt. Most journals ask for 6 pt minimum.
+
+workflow.tikz is drawn on a 17.6 cm canvas, so it renders at 1.05x rather than
+0.363x, and every label lands at 6.3 pt or above (measured: 6.3, 8.4, 10.5).
+
+It is NOT a drop-in replacement: it is a cleaner schematic of the same
+workflow and it drops the embedded data plots (patient count, median beta
+distribution) that the current figure carries. Choosing it is an editorial
+decision, so main.tex is unchanged and still includes fig1.pdf.
+
+The alternative fix, which keeps the existing design, is to re-export fig1
+from its original tool onto a canvas about 3x smaller, or with type about 3x
+larger. That needs the source file, which is not in this repository.

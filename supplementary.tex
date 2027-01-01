@@ -8,8 +8,11 @@
 \usepackage[font=small,labelfont=bf,skip=3pt]{caption}
 \usepackage{float}
 \usepackage{xcolor}
+\usepackage{booktabs}
+\IfFileExists{makecell.sty}{\usepackage{makecell}}{} % guarded: not used below, and absent from some TeX installs
 \definecolor{darkred}{HTML}{8B0000}
 \newcommand{\new}[1]{\textcolor{darkred}{#1}}
+\newcommand{\pending}[1]{\textcolor{darkred}{\textbf{[TO ADD: #1]}}}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}{./}}
 \setlength{\parskip}{0.3em}
@@ -19,50 +22,57 @@
 \setlength{\parindent}{0pt}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
-
+ 
 \title{\Large\bfseries Supplementary Information for\\ SilentMethyl: a multimodal framework for CpG methylation prediction and local variant-effect inference}
 \author{Samuel Zhang, Shaojun Pei, and Gil Alterovitz}
 \date{\vspace{-2.5em}}
-
+ 
 \begin{document}
 \maketitle
-
+ 
 All results use the primary breast-epithelium models and the held-out test chromosomes 8 and 9 unless stated otherwise. Intervals are 95\% confidence intervals. Source data for every figure panel are in \texttt{figures/source\_data/} of the code repository.
-
+ 
+\section*{Supplementary Methods}
+\subsection*{Prediction disagreement}
+We tested whether disagreement between forward and reverse-complement predictions could identify less reliable predictions. We compared this measure with prediction variability across training seeds, a score measuring closeness to $\widehat\beta=0.5$ ($-|\widehat\beta-0.5|$), and a random control. We measured how each score correlated with prediction error. We also tested how average error changed as predictions with higher uncertainty scores were removed. These analyses were done on both the $\beta$ and $M$ scales, and within groups of similar predicted $\beta$ values.
+ 
+\subsection*{Motif analyses}
+We identified JASPAR motifs on both DNA strands. For each motif, we found the highest scoring WT match and scored the MUT sequence at the same position and orientation. We then tested if changes in motif scores were related to predicted methylation effects, while controlling for sequence composition, variant--CpG distance and the type of base change. We also adjusted for the increased chance of false positives when testing many motifs.
+ 
 \section*{Supplementary Results}
 \label{sec:supplementary_results}
 \subsection*{Prediction disagreement and motif analyses help assess model limitations}
-Differences between forward and reverse-complement predictions were associated with single probe prediction error, with a rank correlation near 0.50 between them. In addition, distance to $\beta = 0.5$ appeared useful in identifying inaccurate probe predictions, possibly because methylation $\beta$ is bimodally distributed and restricted to the range of $[0, 1]$. However, its usefulness weakened when error was measured on the unbounded $M$ scale (Supplementary Figs.~\ref{fig:uncertainty} and~S3a). 
-
-These results show why model error should be checked on more than one numerical scale. Forward/reverse-complement disagreement can help rank how unreliable baseline CpG predictions are, but does not provide a validated prediction interval or establish the error in a variant-effect prediction. The disagreement remains helpful for checking model consistency, although consistency alone does not establish biological accuracy.
-
-We also examined if DNA motif changes could help explain predicted differences in methylation. Among 831 JASPAR motifs, the strongest relationships involved similar ETS motifs sharing the GGAA core. Weaker motif scores were linked to increases in predicted methylation. These relationships were strongest in the $k$-mer ridge model. However, overall motif disruption showed little to no correlation with predicted effects ($\rho=-0.0103$, $-0.0220$ to 0.0019). Additionally, the model performed similarly in separating significant mQTLs from controls among variants with strong motif disruption and matched variants with weak motif disruption. AUROC was 0.595 (0.574--0.616) on strong versus 0.595 (0.574--0.618) on weak (Supplementary Figs.~\ref{fig:motifs} and~S3b). These results suggest some model sensitivity to sequence composition and motif patterns, but do not establish that the model learned transcription factor binding.
-
+Differences between forward and reverse-complement predictions were associated with single probe prediction error, with a rank correlation near 0.50. In addition, distance to $\beta = 0.5$ appeared useful in identifying inaccurate probe predictions, possibly because methylation $\beta$ is bimodally distributed and restricted to the range of $[0, 1]$. However, its usefulness weakened when error was measured on the unbounded $M$ scale (Supplementary Figs.~\ref{fig:uncertainty} and~S3a). 
+ 
+These results show why model error should be checked on more than one numerical scale. Forward/reverse-complement disagreement can help identify less reliable baseline CpG predictions, but does not provide a validated prediction interval or establish the error in a variant-effect prediction. The disagreement remains helpful for checking model consistency, although consistency alone does not establish biological accuracy.
+ 
+We also examined if DNA motif changes could help explain predicted differences in methylation. Among 831 JASPAR motifs, the strongest relationships involved similar ETS motifs sharing the GGAA core. Weaker motif scores were linked to increases in predicted methylation. These relationships were strongest in the $k$-mer ridge model. However, overall motif disruption showed little to no correlation with predicted effects ($\rho=-0.0103$, $-0.0220$ to 0.0019). Additionally, the model performed similarly in separating significant mQTLs from controls among variants with strong motif disruption and matched variants with weak motif disruption. AUROC was 0.595 (0.574--0.616) for strong disruption and 0.595 (0.574--0.618) for weak disruption (Supplementary Figs.~\ref{fig:motifs} and~S3b). These results suggest some model sensitivity to sequence composition and motif patterns, but do not establish that the model learned transcription factor binding.
+ 
 \vspace{-0.6em}\section*{Supplementary tables}
-
+ 
 \begin{table}[H]
 \centering
-\caption{\textbf{Baseline methylation prediction on 26,570 held-out CpGs.} Values are mean $\pm$ standard deviation across seeds 42--44. The two ridge models are single fits. CpGenie and DeepCpG (DNA module only) were retrained on the same splits.}
+\caption{\textbf{Baseline methylation prediction on 26,570 held-out CpGs.} Values are mean $\pm$ standard deviation across seeds 42--44. \new{Each entry is the mean of the three per-seed metrics, not a metric computed on seed-averaged predictions; the standard deviation describes seed-to-seed spread and is not a confidence interval, and is not an equivalence margin for comparing models.} The two ridge models are single fits. CpGenie and DeepCpG (DNA module only) were retrained on the same splits. \new{RMSE columns are added in this revision, since RMSE is named as a primary metric in the Methods.}}
 \label{tab:s1}
 \small
-\begin{tabular}{lccc}
+\begin{tabular}{lccccc}
 \toprule
-Model & $\beta$ MAE & $M$ MAE & ROC-AUC\\
+Model & $\beta$ MAE & \new{$\beta$ RMSE} & $M$ MAE & \new{$M$ RMSE} & ROC-AUC\\
 \midrule
-Composition ridge & 0.1954 & 1.9600 & 0.8748\\
-$k$-mer ridge & 0.1565 & 1.6866 & 0.9190\\
-CpGenie & $0.1281\pm0.0013$ & $1.3858\pm0.0103$ & $0.9406\pm0.0006$\\
-DeepCpG & $0.1253\pm0.0005$ & $1.3412\pm0.0112$ & $0.9437\pm0.0011$\\
-Context & $0.1022\pm0.00003$ & $1.1763\pm0.0005$ & $0.9658\pm0.00001$\\
-Sequence & $0.1099\pm0.0008$ & $1.1941\pm0.0070$ & $0.9569\pm0.0007$\\
-Fusion & $0.0914\pm0.0037$ & $1.0341\pm0.0289$ & $0.9744\pm0.0025$\\
+Composition ridge & 0.1954 & \new{0.2659} & 1.9600 & \new{2.4792} & 0.8748\\
+$k$-mer ridge & 0.1565 & \new{0.2182} & 1.6866 & \new{2.1360} & 0.9190\\
+CpGenie & $0.1281\pm0.0013$ & \new{$0.2012\pm0.0009$} & $1.3858\pm0.0103$ & \new{$1.8449\pm0.0094$} & $0.9406\pm0.0006$\\
+DeepCpG & $0.1253\pm0.0005$ & \new{$0.2005\pm0.0023$} & $1.3412\pm0.0112$ & \new{$1.8367\pm0.0235$} & $0.9437\pm0.0011$\\
+Context & $0.1022\pm0.00003$ & \new{$0.1604\pm0.0002$} & $1.1763\pm0.0005$ & \new{$1.5304\pm0.0002$} & $0.9658\pm0.00001$\\
+Sequence & $0.1099\pm0.0008$ & \new{$0.1759\pm0.0002$} & $1.1941\pm0.0070$ & \new{$1.6361\pm0.0053$} & $0.9569\pm0.0007$\\
+Fusion & $0.0914\pm0.0037$ & \new{$0.1429\pm0.0051$} & $1.0341\pm0.0289$ & \new{$1.3764\pm0.0389$} & $0.9744\pm0.0025$\\
 \bottomrule
 \end{tabular}
 \end{table}
-
+ 
 \begin{table}[H]
 \centering
-\caption{\textbf{Allele-specific methylation (ASM) results for each model.} All tests use seed 42. Intervals use 2,000 resamples of 1-Mb genomic blocks. For Do--Tycko signed tests, predicted $\Delta\widehat M$ was averaged across the scored CpGs in each SNP's DMR. Rosenski--Dor--Kaplan controls are loci with bimodal methylation but no ASM; Do--Tycko controls are loci outside DMRs. Both control sets were matched to the ASM loci by variant--CpG distance.}
+\caption{\textbf{Allele-specific methylation (ASM) results for each model.} All tests use seed 42. Intervals use 2,000 resamples of 1-Mb genomic blocks. For Do--Tycko signed tests, predicted $\Delta\widehat M$ was averaged across the scored CpGs in each SNP's DMR. Rosenski--Dor--Kaplan controls are loci with bimodal methylation but no ASM. Do--Tycko controls are loci outside DMRs. Both control sets were matched to the ASM loci by variant--CpG distance.}
 \label{tab:s2}
 \small
 \begin{tabular}{llccc}
@@ -81,10 +91,10 @@ Do--Tycko & 10,746 (179) & 0.542 (0.508--0.580) & 0.543 (0.502--0.585) & 0.503 (
 \bottomrule
 \end{tabular}
 \end{table}
-
+ 
 \begin{table}[H]
 \centering
-\caption{\textbf{Prediction changes after shuffling context or replacing it with feature medians.} Seed-42 fusion predictions on 76,893 held-out eGTEx breast pairs, compared with predictions using the original context. Normalized change is the mean absolute change divided by the standard deviation of the original predictions. Levels are baseline $\widehat M$; effects are $\Delta\widehat M$.}
+\caption{\textbf{Prediction changes after shuffling context or replacing it with feature medians.} Seed-42 fusion predictions on 76,893 held-out eGTEx breast pairs, compared with predictions using the original context. Normalized change is the mean absolute change divided by the standard deviation of the original predictions. Levels are baseline $\widehat M $, and effects are $\Delta\widehat M$.}
 \label{tab:s3}
 \small
 \begin{tabular}{llcccc}
@@ -98,9 +108,88 @@ Median & Effects & 0.1860 & 0.8047 & 0.8624 & 0.8355\\
 \bottomrule
 \end{tabular}
 \end{table}
+ 
+\begingroup\color{darkred}
+\begin{table}[H]
+\centering
+\caption{\textbf{Qualitative comparison with related methylation-prediction methods.} Retrained head-to-head comparison is reported only for CpGenie and DeepCpG, whose published protocols we could reproduce on our splits. For the remaining methods the table records why a retrained comparison was not run, since evaluating published weights on our test chromosomes would compare different training distributions rather than different methods. DeepMethylation is additionally reimplemented as a feature-matched adaptation (Table~\ref{tab:s5}).}
+\label{tab:s4}
+\footnotesize
+\begin{tabular}{p{2.1cm}p{2.5cm}p{2.3cm}p{2.4cm}p{3.6cm}}
+\toprule
+Method & Sequence input & Context input & Target & Status here\\
+\midrule
+SilentMethyl & 1,000 bp, CpG centered & 7 reference tracks, 2 PhyloP, masks & cohort-median $\beta$, $M$, binary & this work\\
+CpGenie & 1,001 bp & none & methylation level & retrained on our splits\\
+DeepCpG (DNA) & 1,001 bp & none & single-cell binary & retrained on our splits\\
+DeepMethylation & 414 bp, central CpG removed & own annotation features & continuous $\beta$ & architecture reimplemented, feature matched; original annotation features not reproducible here\\
+INTERACT & local window & tissue-specific chromatin & methylation level & not retrained; published training data and tissue definition differ\\
+Methven & pretrained DNA language model & single-cell resolution & non-coding mutation effect & not retrained; different task formulation and training corpus\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Adapted DeepMethylation baseline.} The published input geometry is preserved: 414 bases, 207 per flank, with the central CpG dinucleotide removed so the model cannot read the CpG it predicts. Training uses our chromosome-held-out splits and our cohort-median targets, and the annotation branch receives our 18-dimensional context vector rather than the original study's features. This is therefore a feature-matched adaptation, and any difference from SilentMethyl confounds architecture with features; hyperparameters other than input geometry were not tuned, so a loss against SilentMethyl is weaker evidence than a win. No claim is made about the published weights, whose training chromosomes include our test chromosomes 8 and 9.}
+\label{tab:s5}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Model & $\beta$ MAE & $\beta$ RMSE & Paired difference vs fusion\\
+\midrule
+DeepMethylation (adapted) & \pending{pilot} & \pending{pilot} & \pending{pilot}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Covariate balance and discrimination under progressively fuller matching.} Standardized mean differences (SMD) between significant and control variant--CpG pairs, and within-pair discrimination, for the fusion model. Distance matching alone leaves minor allele frequency badly unbalanced; matching it slightly increases discrimination rather than removing it. The fullest scheme removes every $|\mathrm{SMD}|>0.1$ in GENOA. Common support is the fraction of significant pairs retaining an admissible control; no control was used more than once. One-sided $p$ from 2{,}000 within-pair label permutations, for which the smallest attainable value is $5\times10^{-4}$.}
+\label{tab:s6}
+\footnotesize
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{Largest $|$SMD$|$ after matching} & \multicolumn{2}{c}{Within-pair discrimination} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Cohort & Matching scheme & MAF & Baseline $\beta$ & Island & $\beta$ scale & M scale & Support\\
+\midrule
+GENOA & before matching        & 0.72 & 0.19 & 0.26 & --- & --- & ---\\
+GENOA & distance               & 0.65 & 0.19 & 0.27 & 0.597 (0.561--0.633) & 0.564 (0.525--0.600) & 1.000\\
+GENOA & \ $+$ MAF              & $<$0.10 & 0.23 & 0.28 & 0.613 (0.580--0.652) & 0.584 (0.549--0.622) & 0.999\\
+GENOA & \ $+$ substitution     & $<$0.10 & 0.22 & 0.28 & 0.604 (0.569--0.650) & 0.580 (0.544--0.618) & 0.999\\
+GENOA & \ $+$ island           & $<$0.10 & $<$0.10 & $<$0.10 & 0.588 (0.543--0.624) & 0.564 (0.525--0.601) & 0.979\\
+\midrule
+eGTEx & before matching        & 1.14 & 0.20 & $<$0.10 & --- & --- & ---\\
+eGTEx & distance               & 0.99 & 0.53 & 0.15 & 0.639 (0.513--0.829) & 0.577 (0.433--0.800) & 1.000\\
+eGTEx & \ $+$ MAF              & $<$0.10 & 0.16 & $<$0.10 & 0.608 (0.492--0.739) & 0.577 (0.425--0.704) & 1.000\\
+eGTEx & \ $+$ substitution     & $<$0.10 & 0.21 & $<$0.10 & 0.632 (0.518--0.750) & 0.586 (0.453--0.727) & 1.000\\
+eGTEx & \ $+$ island           & $<$0.10 & 0.12 & $<$0.10 & 0.611 (0.491--0.763) & 0.591 (0.492--0.734) & 0.995\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Do--Tycko allele-specific methylation results on both scales.} Direction agreement and signed Spearman correlation for the fusion model, recomputed on the $\beta$ scale from the same scored pairs. Unlike the mQTL magnitude analysis, the ASM conclusions do not depend on the scale. Direction agreement scores a tie as a non-match, the published convention; excluding ties or scoring them as half changed every value by less than 0.001.}
+\label{tab:s7}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Direction agreement} & \multicolumn{2}{c}{Signed Spearman}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Stratum (SNPs) & M scale & $\beta$ scale & M scale & $\beta$ scale\\
+\midrule
+All tissues (722) & 0.590 (0.548--0.634) & 0.593 (0.551--0.633) & 0.241 (0.165--0.312) & 0.246 (0.172--0.318)\\
+Mammary (53) & 0.566 (0.447--0.691) & 0.585 (0.452--0.725) & 0.129 ($-0.167$--0.430) & 0.171 ($-0.119$--0.438)\\
+$|$effect$|\ge20$\,pp (578) & 0.606 (0.556--0.651) & 0.611 (0.561--0.657) & 0.258 (0.173--0.335) & 0.260 (0.181--0.337)\\
+\bottomrule
+\end{tabular}
+\end{table}
+\endgroup
 
 \vspace{-0.6em}\section*{Supplementary figures}
-
+ 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figS1_target_split_qc.pdf}
@@ -110,47 +199,50 @@ Median & Effects & 0.1860 & 0.8047 & 0.8624 & 0.8355\\
 \textbf{c}, CpGs in each chromosome split. Splits are by chromosome, not by patient, so all 97 samples contribute to every split.}
 \label{fig:s1}
 \end{figure}
-
+ 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figS2_external_controls.pdf}
 \caption{\textbf{Additional external controls.}
-\textbf{a}, eGTEx breast lead-mQTL positive control (81 associations from 70 variants). Intervals use 10,000 resamples of variants; dashed lines mark chance (0 for correlation, 0.5 for the rates).
+\textbf{a}, eGTEx breast lead-mQTL positive control (81 associations from 70 variants). Intervals use 10,000 resamples of variants. Dashed lines mark chance (0 for correlation, 0.5 for the rates).
 \textbf{b}, AUROC for 35 matched pairs of significant and high-$q$ lead variants. Intervals use 5,000 resamples of matched pairs.
 \textbf{c}, Do--Tycko direction agreement in the 53 mammary SNPs and in the 578 SNPs with measured effects of at least 20 percentage points. The second subset was chosen after the main analysis. Intervals use 2,000 resamples of 1-Mb blocks.}
 \label{fig:s2}
 \end{figure}
-
+ 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{figS3_uncertainty_motif_controls.pdf}
 \caption{\textbf{Error ranking on two scales and motif-based discrimination.}
-\textbf{a}, Spearman correlation between each uncertainty score and fusion prediction error within ten groups of predicted $\beta$, for $\beta$ error (filled) and $M$ error (open). Points are means across seeds 42--44; bars span the seeds.
-\textbf{b}, GENOA AUROC for variants with strong motif disruption and matched variants with weak disruption. Intervals use 500 resamples of 1-Mb blocks; the dashed line marks chance.}
+\textbf{a}, Spearman correlation between each uncertainty score and fusion prediction error within ten groups of predicted $\beta$, for $\beta$ error (filled) and $M$ error (open). Points are means across seeds 42--44. Bars show the range across seeds.
+\textbf{b}, GENOA AUROC for variants with strong motif disruption and matched variants with weak disruption. Intervals use 500 resamples of 1-Mb blocks. The dashed line marks chance.}
 \label{fig:s3}
 \end{figure}
-
+ 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig6_uncertainty.pdf}
 \caption{\textbf{Forward/reverse-complement disagreement helps identify less reliable predictions.}
-\textbf{a}, Area under the error-versus-retained-fraction curve (AURC) for each uncertainty score at seed 42; lower values indicate better error ranking.
+\textbf{a}, Area under the error-versus-retained-fraction curve (AURC) for each uncertainty score at seed 42. Lower values indicate better error ranking.
 \textbf{b}, Fusion $\beta$ MAE as less reliable predictions are removed, compared with random removal.
-\textbf{c}, Disagreement versus absolute $\beta$ error for 26,570 held-out CpGs. Colour shows counts on a log scale; the dashed line marks equal values of the two measures.
+\textbf{c}, Disagreement versus absolute $\beta$ error for 26,570 held-out CpGs. Colour shows counts on a log scale. The dashed line marks equal values of the two measures.
 \textbf{d}, Spearman correlation between disagreement and prediction error, averaged across seeds 42--44. Per-seed results and confidence intervals from resampling 1-Mb blocks are in Source Data. These scores rank reliability but do not provide validated prediction intervals.}
 \label{fig:uncertainty}
 \end{figure}
-
+ 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{fig7_motif_controls.pdf}
-\caption{\textbf{Motif patterns do not establish learned transcription factor binding.}
-\textbf{a}, The 14 JASPAR CORE vertebrate motifs with the strongest correlations between motif disruption and fusion-predicted $\Delta\widehat{M}$. Orange marks related ETS motifs sharing the GGAA core.
-\textbf{b}, Correlations for the same motifs using the $k$-mer ridge model.
-\textbf{c}, Correlations before and after controlling for GC content, variant--CpG distance and base-change type.
-\textbf{d}, Median $|\Delta\widehat{M}|$ for 11,525 variants with strong motif disruption and 9,881 matched controls with weak disruption. Intervals in \textbf{a}, \textbf{b} and \textbf{d} use resampling of 1-Mb blocks.
-\textbf{e}, Correlation with predicted effects versus motif GC content for all 831 motifs, coloured by the number of CpGs in each motif's consensus sequence.}
+\caption{\textbf{Motif analyses and controls.}
+\textbf{a}, Spearman correlation (coupling $\rho$) between motif score change and fusion-predicted methylation effect for the most strongly coupled JASPAR motifs, with ETS-family motifs highlighted.
+\textbf{b}, The same motifs for the $k$-mer ridge model.
+\textbf{c}, Coupling $\rho$ before and after controlling for GC content, variant--CpG distance and substitution type.
+\textbf{d}, Median absolute predicted effect for variants with strong motif disruption and matched variants with weak disruption.
+\textbf{e}, Coupling $\rho$ versus motif GC content for 831 motifs, coloured by the number of CpGs in the motif consensus.}
 \label{fig:motifs}
 \end{figure}
-
+ 
+ 
+ 
+ 
 \end{document}
